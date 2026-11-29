@@ -1,64 +1,104 @@
-{% extends "base.html" %}
-{% load i18n static %}
-
+{% extends "workouts/history_shell.html" %}
+{% load i18n %}
 {% block title %}{{ session.name }} · FitPlanner{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/active-workout.css' %}">{% endblock %}
-
 {% block content %}
-<section class="workout-summary">
-  <header class="workout-summary-hero">
-    <div class="workout-summary-caption"><span aria-hidden="true">{% if session.is_finished %}✓{% else %}◷{% endif %}</span>
-      {% if session.is_finished %}{% trans "Workout complete" %}{% else %}{% trans "Active session" %}{% endif %}
+<section class="history history-detail" data-history>
+  <a class="history-back" href="{{ history_url }}">{% include "workouts/_icon.html" with icon="back" %}{% trans "Back to History" %}</a>
+  <header class="history-report">
+    <div class="history-report-heading">
+      <div>
+        <span class="history-finished">{% include "workouts/_icon.html" with icon="check" %}{% trans "Workout complete" %}</span>
+        <h1><bdi>{{ session.name }}</bdi></h1>
+        <p class="history-card-context">
+          <time datetime="{{ session.started_at|date:'c' }}" data-history-digits>{{ session.started_at|date:"l, j E Y, H:i" }}</time>
+          {% if program_name %}<bdi>{{ program_name }}</bdi>{% endif %}
+        </p>
+      </div>
+      <div class="history-card-actions">
+        <a class="history-button history-button--quiet" href="{% url 'workouts:edit' session.pk %}{% if history_state %}?history={{ history_state|urlencode }}{% endif %}">{% include "workouts/_icon.html" with icon="edit" %}{% trans "Edit Workout" %}</a>
+        {% include "workouts/_actions.html" %}
+      </div>
     </div>
-    <h1><bdi>{{ session.name }}</bdi></h1>
-    <p class="muted"><time datetime="{{ session.started_at|date:'c' }}">{{ session.started_at|date:"DATE_FORMAT" }}</time></p>
-    <dl class="workout-summary-stats">
-      {% if session.is_finished %}<div><dt>{% trans "Duration" %}</dt><dd>{{ session.duration_minutes }} {% trans "min" %}</dd></div>{% endif %}
-      <div><dt>{% trans "Completed exercises" %}</dt><dd><bdi>{{ summary.exercises }} / {{ session.exercises.all|length }}</bdi></dd></div>
-      <div><dt>{% trans "Completed sets" %}</dt><dd>{{ summary.sets }}</dd></div>
-      {% if summary.volume %}<div><dt>{% trans "Volume (kg)" %}</dt><dd>{{ summary.volume|floatformat:"-1" }}</dd></div>{% endif %}
-      {% if summary.seconds %}<div><dt>{% trans "Timed work" %}</dt><dd>{{ summary.seconds }} {% trans "sec" %}</dd></div>{% endif %}
-      {% if summary.average_rpe %}<div><dt>{% trans "Average RPE" %}</dt><dd>{{ summary.average_rpe }}</dd></div>{% endif %}
-      {% if session.rating %}<div><dt>{% trans "Rating" %}</dt><dd><bdi>{{ session.rating }} / 5</bdi></dd></div>{% endif %}
+    <dl class="history-report-stats">
+      <div><dt>{% trans "Recorded duration" %}</dt><dd data-history-digits>{% if session.recorded_duration %}{{ session.recorded_duration }}{% else %}<span class="history-unknown">{% trans "Unavailable" %}</span>{% endif %}</dd></div>
+      {% if session.elapsed_duration and session.elapsed_minutes != session.duration_minutes %}
+        <div><dt>{% trans "Elapsed session time" %}</dt><dd data-history-digits>{{ session.elapsed_duration }}</dd></div>
+      {% endif %}
+      <div><dt>{% trans "Performed exercises" %}</dt><dd data-history-digits>{{ summary.performed }}</dd></div>
+      <div><dt>{% trans "Completed sets" %}</dt><dd data-history-digits>{{ summary.sets }}</dd></div>
+      {% if summary.completion != None %}<div><dt>{% trans "Planned sets completed" %}</dt><dd data-history-digits>{{ summary.completion }}%</dd></div>{% endif %}
+      {% if summary.records %}<div><dt>{% trans "Personal record sets" %}</dt><dd class="history-pr" data-history-digits>{{ summary.records|length }}</dd></div>{% endif %}
     </dl>
-    {% if session.notes %}<div class="workout-summary-notes" dir="auto">{{ session.notes|linebreaksbr }}</div>{% endif %}
-    {% if summary.records %}
-      <section class="workout-summary-records">
-        <strong>★ {% trans "Personal records" %}</strong>
-        <ul>
-          {% for item in summary.records %}
-            <li><bdi>{{ item.exercise.display_name }}</bdi> · {% trans "Set" %} {{ item.set_number }}</li>
-          {% endfor %}
-        </ul>
-      </section>
-    {% endif %}
-    <div class="form-actions">
-      {% if not session.is_finished %}<a class="btn" href="{% url 'workouts:active' session.pk %}">{% trans "Continue" %}</a>{% endif %}
-      <a class="btn btn-secondary" href="{% url 'workouts:sessions' %}">{% trans "Workout history" %}</a>
-    </div>
+    {% if session.notes %}<section class="history-notes"><h2>{% trans "Notes" %}</h2><p dir="auto">{{ session.notes|linebreaksbr }}</p></section>{% endif %}
   </header>
 
-  {% for entry in session.exercises.all %}
-    <article class="workout-review-card">
-      <h2 dir="auto">{{ entry.exercise.display_name }}</h2>
-      {% if entry.notes %}<p class="muted" dir="auto">{{ entry.notes }}</p>{% endif %}
-      {% if entry.sets.all %}
-        <ol class="workout-review-sets">
-          {% for item in entry.sets.all %}
-            <li>
-              <strong>{% trans "Set" %} {{ item.set_number }}</strong>
-              {% if item.reps_completed %}<bdi>{{ item.reps_completed }} {% trans "reps" %}</bdi>{% endif %}
-              {% if item.weight_kg %}<bdi>{{ item.weight_kg|floatformat:"-2" }} {% trans "kg" %}</bdi>{% endif %}
-              {% if item.duration_seconds %}<bdi>{{ item.duration_seconds }} {% trans "sec" %}</bdi>{% endif %}
-              {% if item.rpe %}<bdi>{% trans "RPE" %} {{ item.rpe }}</bdi>{% endif %}
-              {% if item.is_personal_record %}<span class="tag tag-pr">{% trans "PR" %}</span>{% endif %}
-            </li>
+  {% if summary.review %}
+    <h2 class="history-period">{% trans "Performed exercises" %}</h2>
+    {% for item in summary.review %}
+      {% with entry=item.entry exercise=item.entry.exercise %}
+      <article class="history-exercise">
+        <header class="history-exercise-heading">
+          <a class="history-thumbnail" href="{% url 'exercises:detail' exercise.pk %}" data-history-preview="{{ exercise.local_image_url }}" data-exercise-name="{{ exercise.display_name }}" aria-label="{% blocktrans with name=exercise.display_name %}Preview {{ name }}{% endblocktrans %}">
+            {% if exercise.local_thumbnail_url %}<img src="{{ exercise.local_thumbnail_url }}" alt="" width="60" height="60" loading="lazy">{% else %}{% include "workouts/_icon.html" with icon="dumbbell" %}{% endif %}
+            {% if exercise.local_image_url %}<span>{% include "workouts/_icon.html" with icon="play" %}</span>{% endif %}
+          </a>
+          <div>
+            <h3><bdi>{{ exercise.display_name }}</bdi></h3>
+            {% with primary=exercise.primary_muscles secondary=exercise.secondary_muscles %}
+              {% if primary or secondary %}<p class="history-muscles">{% for muscle in primary|default:secondary %}{% if not forloop.first %}<span aria-hidden="true"> · </span>{% endif %}<bdi>{{ muscle.display_name }}</bdi>{% endfor %}</p>{% endif %}
+            {% endwith %}
+          </div>
+        </header>
+        {% if entry.notes %}<p class="history-exercise-note" dir="auto">{{ entry.notes }}</p>{% endif %}
+        <ul class="history-actual-sets">
+          {% for logged, target in item.rows %}
+          <li>
+            <strong data-history-digits>{% trans "Set" %} {{ logged.set_number }}</strong>
+            <span class="history-result">
+              {% include "workouts/_performance.html" with reps=logged.reps_completed weight=logged.weight_kg seconds=logged.duration_seconds %}
+            </span>
+            {% if logged.is_personal_record %}<span class="history-record-tag" aria-label="{% trans 'Personal record' %}">{% include "workouts/_icon.html" with icon="record" %}{% trans "PR" %}</span>{% endif %}
+          </li>
           {% endfor %}
-        </ol>
-      {% else %}
-        <p class="muted">{% trans "No sets logged." %}</p>
-      {% endif %}
-    </article>
-  {% endfor %}
+        </ul>
+        {% if item.targets and entry.targets.source != "recorded" %}
+        <details class="history-comparison">
+          <summary>{% trans "Compare planned and logged sets" %}</summary>
+          <table>
+            <thead><tr><th scope="col">{% trans "Set" %}</th><th scope="col">{% trans "Planned" %}</th><th scope="col">{% trans "Logged" %}</th></tr></thead>
+            <tbody>
+            {% for logged, target in item.rows %}<tr>
+              <th scope="row" data-history-digits>{{ logged.set_number }}</th>
+              <td>{% if target %}{% include "workouts/_performance.html" with reps=target.reps_completed weight=target.weight_kg seconds=target.duration_seconds %}{% else %}<span aria-label="{% trans 'No planned target' %}">—</span>{% endif %}</td>
+              <td>{% include "workouts/_performance.html" with reps=logged.reps_completed weight=logged.weight_kg seconds=logged.duration_seconds %}</td>
+            </tr>{% endfor %}
+            {% for target in item.missed %}<tr>
+              <th scope="row" data-history-digits>{{ target.set_number }}</th>
+              <td>{% include "workouts/_performance.html" with reps=target.reps_completed weight=target.weight_kg seconds=target.duration_seconds %}</td>
+              <td>{% trans "Not logged" %}</td>
+            </tr>{% endfor %}
+            </tbody>
+          </table>
+        </details>
+        {% endif %}
+      </article>
+      {% endwith %}
+    {% endfor %}
+  {% else %}
+    <div class="history-empty">
+      <h2>{% trans "No sets logged" %}</h2>
+      <p>{% trans "This entry is kept in History and does not count toward your training totals." %}</p>
+      <a class="history-text-link history-danger-link" href="{% url 'workouts:delete' session.pk %}{% if history_state %}?history={{ history_state|urlencode }}{% endif %}">{% trans "Delete Workout" %}</a>
+    </div>
+  {% endif %}
+
+  <dialog class="history-preview" data-history-dialog aria-labelledby="history-preview-title">
+    <div class="history-preview-heading">
+      <h2 id="history-preview-title" dir="auto"></h2>
+      <form method="dialog"><button class="history-button history-button--quiet">{% trans "Close" %}</button></form>
+    </div>
+    <img alt="" width="420" height="420">
+    <p hidden data-history-preview-error>{% trans "The animation could not be loaded." %}</p>
+  </dialog>
 </section>
 {% endblock %}

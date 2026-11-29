@@ -8,13 +8,14 @@ Usage:
 from datetime import timedelta
 
 from django.core.management.base import BaseCommand
+from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import User, UserProfile
 from exercises.models import Exercise
 from plans.models import PlanExercise, PlanSet, WorkoutPlan
 from workouts.models import SessionExercise, SessionSet, WorkoutSession
-from workouts.services import evaluate_personal_record
+from workouts.services import evaluate_personal_record, lock_workouts, open_session
 
 DEMO_USER = "demo"
 DEMO_PASSWORD = "demo12345678"
@@ -113,29 +114,31 @@ class Command(BaseCommand):
                         evaluate_personal_record(set_obj)
 
         # One in-progress session so the active-session page has something to show.
-        active = WorkoutSession.objects.filter(user=user, ended_at__isnull=True).order_by("-started_at").first()
-        if active is None:
-            started = timezone.now() - timedelta(minutes=35)
-            active = WorkoutSession.objects.create(
-                user=user,
+        with transaction.atomic():
+            lock_workouts(user)
+            active, created = open_session(
+                user,
                 plan=plan,
                 name=f"{timezone.now():%Y-%m-%d}",
-                started_at=started,
+                started_at=timezone.now() - timedelta(minutes=35),
+                source_program_id=plan.program_id,
+                source_program_name=plan.program.name,
             )
-            for name, entry in entries.items():
-                start, weekly_gain = PROGRESSION[name]
-                session_entry = SessionExercise.objects.create(
-                    session=active, exercise=entry.exercise, order=entry.order
-                )
-                set_obj = SessionSet.objects.create(
-                    session_exercise=session_entry,
-                    set_number=1,
-                    reps_completed=10,
-                    weight_kg=start + weekly_gain * 10,
-                    duration_seconds=45,
-                    rpe=9,
-                )
-                evaluate_personal_record(set_obj)
+            if created:
+                for name, entry in entries.items():
+                    start, weekly_gain = PROGRESSION[name]
+                    session_entry = SessionExercise.objects.create(
+                        session=active, exercise=entry.exercise, order=entry.order
+                    )
+                    set_obj = SessionSet.objects.create(
+                        session_exercise=session_entry,
+                        set_number=1,
+                        reps_completed=10,
+                        weight_kg=start + weekly_gain * 10,
+                        duration_seconds=45,
+                        rpe=9,
+                    )
+                    evaluate_personal_record(set_obj)
 
         self.stdout.write(
             f"Seeded '{username}': {WorkoutSession.objects.filter(user=user).count()} sessions, "

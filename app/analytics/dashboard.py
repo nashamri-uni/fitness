@@ -12,14 +12,15 @@ from django.utils.translation import gettext as _
 from exercises.models import Exercise, ExerciseMuscleGroup, MuscleGroup
 from exercises.tracking import exercise_kind
 from plans.models import PlanExercise, WorkoutPlan
-from workouts.models import PersonalRecord, SessionSet, WorkoutSession
-from workouts.services import unfinished_sessions
+from workouts.models import PersonalRecord, SessionSet
+from workouts.records import completed_records, display_records
+from workouts.services import current_workouts, trained_sessions
 
 from .services import _local_week_bounds, training_streak, weekly_goal_progress, workout_activity
 
 
 def overview_data(user, mode, week):
-    completed = WorkoutSession.objects.filter(user=user, ended_at__isnull=False)
+    completed = trained_sessions(user)
     now = timezone.localtime()
     monday = now.date() - timedelta(days=now.weekday())
     this_start, _ = _local_week_bounds(monday)
@@ -42,7 +43,7 @@ def overview_data(user, mode, week):
         exercise_count=Count("exercises", filter=Q(exercises__sets__isnull=False), distinct=True),
         set_count=Count("exercises__sets"),
     ).order_by("-ended_at", "-started_at", "-pk").first()
-    active_session = unfinished_sessions(user).first()
+    active_session = current_workouts(user).first()
     activity = workout_activity(user, weeks=8)
     weeks = activity["weeks"]
     current = weeks[-1]
@@ -75,7 +76,7 @@ def overview_data(user, mode, week):
     return {
         "totals": totals, "weekly_deltas": deltas,
         "streak": training_streak(user),
-        "record_count": PersonalRecord.objects.filter(user=user).count(),
+        "record_count": completed_records(user).count(),
         "recent": recent,
         "active_session": active_session,
         "plans": WorkoutPlan.objects.filter(user=user, program__user=user)
@@ -258,13 +259,13 @@ def progress_data(user, params):
 
 
 def records_data(user, params):
-    records = PersonalRecord.objects.filter(user=user)
-    scoped = records.select_related("exercise", "session_set__session_exercise__session").order_by("-achieved_at", "-pk")
+    records = completed_records(user)
+    scoped = records.select_related("exercise").order_by("-completed_at", "-pk")
     q = params.get("q", "").strip()[:120]
     group_id = positive_id(params.get("muscle"))
     kind = params.get("type", "")
     muscles = list(MuscleGroup.objects.filter(
-        exercise_links__exercise__personal_records__user=user,
+        exercise_links__exercise_id__in=records.order_by().values("exercise_id"),
     ).distinct())
     muscles.sort(key=lambda group: group.display_name().casefold())
     group_id = group_id if any(group.pk == group_id for group in muscles) else None
@@ -278,16 +279,16 @@ def records_data(user, params):
         filtered = filtered.filter(record_type=kind)
 
     bests = records.aggregate(count=Count("pk"), exercises=Count("exercise", distinct=True))
-    exercise_ids = filtered.values("exercise_id").annotate(latest=Max("achieved_at")).order_by("-latest", "exercise_id")
+    exercise_ids = filtered.values("exercise_id").annotate(latest=Max("completed_at")).order_by("-latest", "exercise_id")
     page = Paginator(exercise_ids, 8).get_page(params.get("page"))
     grouped = {row["exercise_id"]: [] for row in page}
-    for record in filtered.filter(exercise_id__in=grouped):
+    for record in display_records(filtered.filter(exercise_id__in=grouped)):
         grouped[record.exercise_id].append(record)
     filters = params.copy()
     filters.pop("page", None)
     filters["tab"] = "records"
     return {
-        "bests": bests, "recent_records": list(scoped[:3]), "record_page": page,
+        "bests": bests, "recent_records": display_records(scoped[:3]), "record_page": page,
         "record_groups": [(group[0].exercise, group) for group in grouped.values() if group],
         "q": q, "muscle_id": group_id, "muscles": muscles, "record_type": kind,
         "record_types": PersonalRecord.RecordType.choices, "record_query": filters.urlencode(),

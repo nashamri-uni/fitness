@@ -1,0 +1,8 @@
+{% load i18n %}
+{% if item.kind == "timed" or item.kind == "cardio" or seconds %}
+  <bdi data-history-digits>{{ seconds }} {% trans "sec" %}</bdi>
+{% endif %}
+{% if item.kind == "resistance" or item.kind == "bodyweight" or reps or weight %}
+  {% if item.kind == "resistance" or item.weighted and item.kind == "bodyweight" or weight %}<bdi data-history-digits>{{ weight|floatformat:"-2" }} {% trans "kg" %}</bdi>{% endif %}
+  {% if item.kind == "resistance" or item.kind == "bodyweight" or reps %}<bdi data-history-digits>{{ reps }} {% trans "reps" %}</bdi>{% endif %}
+{% endif %}

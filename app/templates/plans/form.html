@@ -24,15 +24,17 @@
         </div>
       </fieldset>
       {{ form.program_name.as_field_group }}
-      {{ form.name.as_field_group }}
-      {{ form.description.as_field_group }}
-      {{ form.estimated_duration_minutes.as_field_group }}
+      {% if not return_to_history %}
+        {{ form.name.as_field_group }}
+        {{ form.description.as_field_group }}
+        {{ form.estimated_duration_minutes.as_field_group }}
+      {% endif %}
     {% else %}
       {% include "partials/form_fields.html" %}
     {% endif %}
     <div class="form-actions">
       <button type="submit">{% trans "Save" %}</button>
-      <a class="btn btn-secondary" href="{% url 'plans:list' %}">{% trans "Cancel" %}</a>
+      <a class="btn btn-secondary" href="{% if return_to_history %}{{ return_to_history }}{% else %}{% url 'plans:list' %}{% endif %}">{% trans "Cancel" %}</a>
     </div>
   </form>
 </div>

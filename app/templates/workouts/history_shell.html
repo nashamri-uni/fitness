@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% block title %}{% trans "Workout History" %} · FitPlanner{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/workout-history.css' %}">{% endblock %}
+{% block main_class %} history-container{% endblock %}
+{% block scripts %}<script src="{% static 'js/workout-history.js' %}" defer></script>{% endblock %}

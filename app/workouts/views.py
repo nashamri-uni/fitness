@@ -1,8 +1,9 @@
 """Workout session views (UC-18, UC-19, UC-20, UC-25)."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -11,29 +12,13 @@ from django.urls import reverse
 from plans.models import WorkoutPlan
 
 from .forms import CompleteSessionForm, SessionSetForm
+from .history import displayed_program
 from .models import SessionExercise, WorkoutSession
-from .presentation import active_exercise, set_values, workout_summary
+from .presentation import active_exercise, previous_performance, reliable_targets, set_values
 from .services import (
-    evaluate_personal_record, finish_session, lock_active_session,
+    evaluate_personal_record, finish_session, lock_session,
     recalculate_personal_records, start_or_resume_session,
 )
-
-
-@login_required
-def session_list(request):
-    """UC-19: view workout history."""
-    sessions = WorkoutSession.objects.filter(user=request.user).select_related("plan")
-    return render(request, "workouts/session_list.html", {"sessions": sessions})
-
-
-@login_required
-def session_detail(request, pk):
-    """UC-20: review the performance metrics of a session."""
-    session = get_object_or_404(
-        WorkoutSession.objects.filter(user=request.user).prefetch_related("exercises__exercise", "exercises__sets"),
-        pk=pk,
-    )
-    return render(request, "workouts/session_detail.html", {"session": session, "summary": workout_summary(session)})
 
 
 @login_required
@@ -42,28 +27,37 @@ def start_session_view(request, plan_pk):
     if request.method != "POST":
         return redirect("plans:detail", pk=plan_pk)
 
-    plan = get_object_or_404(WorkoutPlan, pk=plan_pk, user=request.user)
-    if not plan.exercises.exists():
+    try:
+        session = start_or_resume_session(request.user, plan_pk)
+    except WorkoutPlan.DoesNotExist as error:
+        raise Http404 from error
+    if session is None:
         messages.error(request, _("This plan has no exercises yet. Add exercises before starting a session."))
-        return redirect("plans:detail", pk=plan.pk)
+        return redirect("plans:detail", pk=plan_pk)
 
-    session = start_or_resume_session(request.user, plan)
+    if session.plan_id != plan_pk:
+        messages.info(request, _("Continue or discard your active workout before starting another one."))
     return redirect("workouts:active", pk=session.pk)
 
 
 @login_required
 def active_session(request, pk):
     """UC-18: log sets during an in-progress session."""
-    session = get_object_or_404(WorkoutSession, pk=pk, user=request.user)
+    session = get_object_or_404(WorkoutSession.objects.select_related("plan__program"), pk=pk, user=request.user)
 
     if session.is_finished:
         return redirect("workouts:detail", pk=session.pk)
+    if session.needs_recovery:
+        messages.info(request, _("Resume this unfinished workout from History before logging sets."))
+        return redirect("workouts:sessions")
 
+    session_entries = list(session.exercises.select_related("exercise").prefetch_related(
+        "sets", "exercise__muscle_links__muscle_group", "exercise__equipment_links__equipment",
+    ))
+    previous = previous_performance(session_entries, session)
     entries = [
-        {"entry": entry, "data": active_exercise(entry, session)}
-        for entry in session.exercises.select_related("exercise").prefetch_related(
-            "sets", "exercise__muscle_links__muscle_group", "exercise__equipment_links__equipment",
-        )
+        {"entry": entry, "data": active_exercise(entry, previous.get(entry.exercise_id, {}))}
+        for entry in session_entries
     ]
 
     return render(
@@ -71,6 +65,7 @@ def active_session(request, pk):
         "workouts/active_session.html",
         {
             "session": session,
+            "program_name": displayed_program(session),
             "entries": entries,
             "workout_data": [item["data"] for item in entries],
         },
@@ -96,8 +91,11 @@ def log_set(request, pk):
     if operation not in {"log", "edit", "undo"}:
         return error(_("Unknown set action."))
     with transaction.atomic():
-        if not lock_active_session(entry.session_id, request.user):
+        session = lock_session(entry.session_id, request.user)
+        if session is None or session.is_finished:
             return error(_("This workout is already finished."), 409)
+        if session.needs_recovery:
+            return error(_("Resume this unfinished workout from History before logging sets."), 409)
         logged = None
         if operation != "log":
             identifier = request.POST.get("logged_id", "")
@@ -147,31 +145,39 @@ def log_set(request, pk):
 @require_POST
 def complete_session(request, pk):
     """UC-18: finish the session and store the summary."""
-    session = get_object_or_404(WorkoutSession, pk=pk, user=request.user)
-
     ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
-    summary_url = reverse("workouts:detail", args=[session.pk])
+    summary_url = reverse("workouts:detail", args=[pk])
+
+    def reject(message, status=400, **details):
+        if ajax:
+            return JsonResponse({"error": message, **details}, status=status)
+        messages.error(request, message)
+        return redirect("workouts:active", pk=pk)
+
     with transaction.atomic():
-        session = lock_active_session(pk, request.user)
-        if session:
+        session = lock_session(pk, request.user)
+        if session is None:
+            raise Http404
+        if session.needs_recovery and not session.is_finished:
+            return reject(_("Resume this unfinished workout from History before logging sets."), status=409)
+        if not session.is_finished:
             form = CompleteSessionForm(request.POST, instance=session)
-            entries = session.exercises.prefetch_related("sets")
+            entries = list(session.exercises.prefetch_related("sets"))
+            if not any(entry.sets.all() for entry in entries):
+                return reject(_("Log at least one set before finishing, or discard this workout."), empty=True)
             incomplete = any(
-                {target["set_number"] for target in (entry.targets or {}).get("sets", [])}
+                {target["set_number"] for target in reliable_targets(entry)}
                 - {item.set_number for item in entry.sets.all()}
                 for entry in entries
             )
-            error = None
             if incomplete and request.POST.get("allow_incomplete") != "yes":
-                error = _("Some planned sets remain. Confirm to finish this workout.")
-            elif not form.is_valid():
-                error = _("Please correct the session details.")
-            if error:
-                if ajax:
-                    return JsonResponse({"error": error, "incomplete": incomplete}, status=400)
-                messages.error(request, error)
-                return redirect("workouts:active", pk=pk)
-            finish_session(form.save(commit=False))
+                return reject(_("Some planned sets remain. Confirm to finish this workout."), incomplete=True)
+            if not form.is_valid():
+                return reject(_("Please correct the session details."))
+            try:
+                finish_session(form.save(commit=False), has_sets=True)
+            except ValidationError as error:
+                return reject(error.messages[0])
     return JsonResponse({"url": summary_url}) if ajax else redirect(summary_url)
 
 

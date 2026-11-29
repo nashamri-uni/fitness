@@ -1,0 +1,54 @@
+{% extends "workouts/history_shell.html" %}
+{% load i18n %}
+{% block title %}{% trans "Repeat Workout" %} · FitPlanner{% endblock %}
+{% block content %}
+<section class="history history-detail" data-history>
+  <a class="history-back" href="{{ detail_url }}">{% include "workouts/_icon.html" with icon="back" %}{% trans "Back to Workout" %}</a>
+  <header class="history-form-title">
+    <h1>{% trans "Repeat Workout" %}</h1>
+    <p><bdi>{{ session.name }}</bdi></p>
+  </header>
+  {% if active %}
+    <div class="history-form-card">
+      <h2><bdi>{{ active.name }}</bdi></h2>
+      <p>{% trans "Continue or discard your active workout before starting another one." %}</p>
+      <div class="history-inline-actions">
+        <a class="history-button history-button--primary" href="{% url 'workouts:active' active.pk %}">{% trans "Continue Workout" %}</a>
+        <a class="history-button history-button--quiet" href="{% url 'workouts:discard' active.pk %}">{% trans "Discard Workout" %}</a>
+      </div>
+    </div>
+  {% endif %}
+  {% if entries %}
+    <div class="history-form-card">
+      <h2>{% trans "Starting targets" %}</h2>
+      <ul class="history-reuse-list">
+        {% for entry, target in entries %}
+          <li>
+            <div><strong><bdi>{{ entry.exercise.display_name }}</bdi></strong>
+              {% if not entry.exercise.is_active %}<small class="history-warning">{% trans "Retired exercise · kept in this workout" %}</small>{% endif %}
+            </div>
+            <div class="history-reuse-target" data-history-digits>
+              {% if target.sets %}
+                <strong>{% blocktrans count count=target.sets|length %}{{ count }} target set{% plural %}{{ count }} target sets{% endblocktrans %}</strong>
+                <small>{% if target.source == "recorded" %}{% trans "From recorded performance" %}{% else %}{% trans "From saved workout targets" %}{% endif %}</small>
+              {% else %}
+                <small>{% trans "No targets available. You can log sets manually." %}</small>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% if not active %}
+      <form method="post" class="history-form-footer" data-history-submit>
+        {% csrf_token %}
+        <input type="hidden" name="revision" value="{{ revision }}">
+        <a class="history-button history-button--quiet" href="{{ detail_url }}">{% trans "Cancel" %}</a>
+        <button class="history-button history-button--primary" type="submit">{% trans "Start Workout" %}</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <div class="history-empty"><p>{% trans "This workout has no exercises to repeat." %}</p></div>
+  {% endif %}
+</section>
+{% endblock %}

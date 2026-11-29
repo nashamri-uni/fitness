@@ -1,0 +1,25 @@
+{% extends "workouts/history_shell.html" %}
+{% load i18n %}
+{% block title %}{% if discard %}{% trans "Discard Workout" %}{% else %}{% trans "Delete Workout" %}{% endif %} · FitPlanner{% endblock %}
+{% block content %}
+<section class="history history-decision" data-history>
+  <article class="history-form-card history-confirm">
+    <span class="history-danger-icon">{% include "workouts/_icon.html" with icon="trash" %}</span>
+    <h1>{% if discard %}{% trans "Discard Workout" %}{% else %}{% trans "Delete Workout" %}{% endif %}</h1>
+    <div class="history-confirm-workout">
+      <strong><bdi>{{ session.name }}</bdi></strong>
+      <time datetime="{{ session.started_at|date:'c' }}" data-history-digits>{{ session.started_at|date:"j E Y, H:i" }}</time>
+    </div>
+    {% if discard %}
+      <p>{% trans "All sets logged in this active workout will be removed. Your training program will be kept." %}</p>
+    {% else %}
+      <p>{% trans "This workout and its logged sets will be permanently removed. Personal records will be recalculated. Your training program will be kept." %}</p>
+    {% endif %}
+    <form method="post" class="history-form-footer" data-history-submit>
+      {% csrf_token %}
+      <a class="history-button history-button--quiet" href="{{ cancel_url }}">{% trans "Cancel" %}</a>
+      <button class="history-button history-button--danger" type="submit">{% if discard %}{% trans "Discard Workout" %}{% else %}{% trans "Delete Workout" %}{% endif %}</button>
+    </form>
+  </article>
+</section>
+{% endblock %}

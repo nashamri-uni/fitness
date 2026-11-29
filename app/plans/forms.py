@@ -37,6 +37,12 @@ class CreateWorkoutProgramForm(forms.Form):
         widget=forms.TextInput(attrs={"inputmode": "numeric"}),
     )
 
+    def __init__(self, *args, from_history=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if from_history:
+            for field in ("name", "description", "estimated_duration_minutes"):
+                del self.fields[field]
+
 
 CARDIO_CONDITIONING_EXERCISES = (
     "Push-up",

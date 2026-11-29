@@ -327,8 +327,19 @@ def program_builder(request, pk):
 @login_required
 def create_plan(request):
     """Create a custom program with its first workout day."""
+    from workouts.history import history_state, workout_url
+    from workouts.models import WorkoutSession
+
+    source = request.GET.get("from_workout", "")
+    return_to_history = ""
+    if source:
+        if not source.isascii() or not source.isdecimal() or len(source) > 18:
+            raise Http404
+        get_object_or_404(WorkoutSession, pk=source, user=request.user, ended_at__isnull=False)
+        state = history_state(request.GET.get("history", ""))
+        return_to_history = workout_url("save_day", source, state)
     if request.method == "POST":
-        form = CreateWorkoutProgramForm(request.POST)
+        form = CreateWorkoutProgramForm(request.POST, from_history=bool(source))
         if form.is_valid():
             with transaction.atomic():
                 program = WorkoutProgram.objects.create(
@@ -336,6 +347,9 @@ def create_plan(request):
                     name=form.cleaned_data["program_name"],
                     goal=form.cleaned_data["goal"],
                 )
+                if source:
+                    messages.success(request, _("Program created. Review your workout day before saving."))
+                    return redirect(workout_url("save_day", source, state, program=program.pk))
                 plan = WorkoutPlan.objects.create(
                     user=request.user,
                     program=program,
@@ -347,10 +361,11 @@ def create_plan(request):
             messages.success(request, _("Program '%(name)s' created. Add exercises to your first day.") % {"name": program.name})
             return redirect("plans:detail", pk=plan.pk)
     else:
-        form = CreateWorkoutProgramForm()
+        form = CreateWorkoutProgramForm(from_history=bool(source))
     cards = [(option, *GOAL_DETAILS[goal]) for option, goal in zip(form["goal"], TrainingGoal.values)]
     return render(request, "plans/form.html", {
         "form": form, "action": _("Create workout program"), "goal_cards": cards,
+        "return_to_history": return_to_history,
     })
 
 

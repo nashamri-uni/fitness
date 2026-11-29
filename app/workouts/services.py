@@ -1,12 +1,15 @@
 """Business logic for sessions and personal records (FREQ-10, FREQ-11)."""
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F
+from django.db.models import Exists, F, OuterRef
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from exercises.tracking import exercise_kind
+from plans.models import WorkoutPlan
 
-from .models import PersonalRecord, SessionExercise, SessionSet, WorkoutSession
+from .models import PersonalRecord, SessionExercise, SessionSet, WorkoutSession, elapsed_minutes
 
 # Metric name -> function that extracts the value from a logged set.
 RECORD_METRICS = {
@@ -49,6 +52,7 @@ def evaluate_personal_record(session_set):
             )
             beaten.append(record_type)
         elif value > record.value:
+            remember_imported_record(record)
             record.value = value
             record.session_set = session_set
             record.achieved_at = session_set.logged_at
@@ -65,14 +69,17 @@ def evaluate_personal_record(session_set):
 @transaction.atomic
 def start_session(user, plan, name=None):
     """Create a session from a plan and copy the planned exercises into it (UC-18)."""
-    from .models import SessionExercise, WorkoutSession
-
-    session = WorkoutSession.objects.create(
-        user=user,
+    lock_workouts(user)
+    program = plan.program if plan.program.user_id == user.pk else None
+    session, created = open_session(
+        user,
         plan=plan,
         name=name or plan.name,
-        started_at=timezone.now(),
+        source_program_id=program.pk if program else None,
+        source_program_name=program.name if program else "",
     )
+    if not created:
+        return session
     for plan_exercise in plan.exercises.select_related("exercise").prefetch_related(
         "sets", "exercise__equipment_links__equipment"
     ):
@@ -102,81 +109,140 @@ def unfinished_sessions(user):
     return WorkoutSession.objects.filter(user=user, ended_at__isnull=True).order_by("-started_at", "-pk")
 
 
-@transaction.atomic
-def start_or_resume_session(user, plan):
-    """Serialize user starts before reading active sessions, including on SQLite."""
-    get_user_model().objects.filter(pk=user.pk).update(last_login=F("last_login"))
-    return unfinished_sessions(user).first() or start_session(user, plan)
+def current_workouts(user):
+    return unfinished_sessions(user).filter(needs_recovery=False)
 
 
-def finish_session(session, notes="", rating=None):
-    """Close a session and store the performance summary."""
-    session.ended_at = timezone.now()
-    session.duration_minutes = max(
-        1, int((session.ended_at - session.started_at).total_seconds() // 60)
+def open_session(user, **defaults):
+    """Get or create the one writable workout while the caller copies targets."""
+    return current_workouts(user).get_or_create(
+        user=user, ended_at=None, needs_recovery=False,
+        defaults={"started_at": timezone.now, **defaults},
     )
+
+
+def trained_sessions(user):
+    """A completed workout counts as training once it contains a logged set."""
+    return WorkoutSession.objects.filter(user=user, ended_at__isnull=False).filter(
+        Exists(SessionSet.objects.filter(session_exercise__session_id=OuterRef("pk"))),
+    )
+
+
+@transaction.atomic
+def start_or_resume_session(user, plan_pk):
+    """Serialize user starts before reading active sessions, including on SQLite."""
+    lock_workouts(user)
+    plan = WorkoutPlan.objects.select_for_update().select_related("program").get(
+        pk=plan_pk, user=user, program__user=user,
+    )
+    if not plan.exercises.exists():
+        return None
+    return current_workouts(user).first() or start_session(user, plan)
+
+
+def finish_session(session, notes="", rating=None, *, has_sets=None):
+    """Close a session and store the performance summary."""
+    if session.is_finished:
+        return session
+    ended_at = timezone.now()
+    duration = elapsed_minutes(session.started_at, ended_at)
+    if duration is None:
+        raise ValidationError(_("This workout started in the future and cannot be finished yet."))
+    if has_sets is None:
+        has_sets = SessionSet.objects.filter(session_exercise__session=session).exists()
+    if not has_sets:
+        raise ValidationError(_("Log at least one set before finishing, or discard this workout."))
+    session.ended_at = ended_at
+    session.duration_minutes = duration
     if notes:
         session.notes = notes
     if rating:
         session.rating = rating
     session.save()
+    if unfinished_sessions(session.user_id).filter(needs_recovery=True).exists():
+        exercises = session.exercises.filter(sets__isnull=False).values_list("exercise_id", flat=True).distinct()
+        rebuild_personal_records(session.user_id, set(exercises))
     return session
 
 
-def lock_active_session(session_id, user):
+def lock_session(session_id, user):
     """Acquire a write lock before reading mutable session data, including on SQLite."""
-    if not WorkoutSession.objects.filter(
-        pk=session_id, user=user, ended_at__isnull=True
-    ).update(name=F("name")):
-        return None
-    # Serializes record updates for the same lifter across distinct sessions.
-    get_user_model().objects.select_for_update().get(pk=user.pk)
-    return WorkoutSession.objects.get(pk=session_id)
+    lock_workouts(user)
+    return WorkoutSession.objects.filter(user=user, pk=session_id).first()
+
+
+def lock_workouts(user):
+    """Take the user write lock first on every workout mutation."""
+    get_user_model().objects.filter(pk=user.pk).update(last_login=F("last_login"))
+
+
+def remember_imported_record(record):
+    if record.session_set_id is None and record.imported_value is None:
+        record.imported_value = record.value
+        record.imported_at = record.achieved_at
 
 
 def recalculate_personal_records(entry, edited=None, removed=None):
-    """Repair best values after an edit/undo without erasing historical PR flags."""
-    scope = {"user_id": entry.session.user_id, "exercise_id": entry.exercise_id}
-    rows = list(
-        SessionSet.objects.filter(
-            session_exercise__session__user_id=scope["user_id"],
-            session_exercise__exercise_id=scope["exercise_id"],
-        ).exclude(pk=removed).order_by("logged_at", "pk")
+    """Repair records after changing a set in an active workout."""
+    new_bests = rebuild_personal_records(entry.session.user_id, {entry.exercise_id}, omitted_sets=[removed] if removed else [])
+    if edited is None:
+        return False
+    edited.refresh_from_db(fields=["is_personal_record"])
+    return edited.pk in new_bests
+
+
+def rebuild_personal_records(user_id, exercise_ids, *, omitted_sets=(), omitted_session=None):
+    """Replay personal bests, including historical flags, before deleting any source rows."""
+    if not exercise_ids:
+        return set()
+    rows = SessionSet.objects.filter(
+        session_exercise__session__user_id=user_id, session_exercise__exercise_id__in=exercise_ids,
+    ).exclude(pk__in=omitted_sets)
+    if omitted_session is not None:
+        rows = rows.exclude(session_exercise__session_id=omitted_session)
+    rows = rows.select_related("session_exercise__session").order_by(
+        "session_exercise__exercise_id", F("session_exercise__session__ended_at").asc(nulls_last=True),
+        "session_exercise__session_id", "logged_at", "pk",
     )
-    records = {record.record_type: record for record in PersonalRecord.objects.filter(**scope)}
-    beaten = []
-    new_best = False
-    for record_type, metric in RECORD_METRICS.items():
-        record = records.get(record_type)
-        best = max(rows, key=metric, default=None)
-        if edited is not None:
-            edited_value = metric(edited)
-            earlier = (
-                row for row in rows
-                if (row.logged_at, row.pk) < (edited.logged_at, edited.pk)
-            )
-            threshold = record.value if record and record.session_set_id is None else 0
-            if edited_value > max(threshold, max((metric(row) for row in earlier), default=0)):
-                beaten.append(record_type)
-            if best and best.pk == edited.pk and edited_value > (record.value if record else 0):
-                new_best = True
-        # Historical imports may have a best value without a linked set.
-        if record and record.session_set_id is None and (best is None or record.value >= metric(best)):
+    records = {(record.exercise_id, record.record_type): record for record in PersonalRecord.objects.filter(
+        user_id=user_id, exercise_id__in=exercise_ids,
+    )}
+    for record in records.values():
+        remember_imported_record(record)
+
+    best = {}
+    changed_flags = []
+    for item in rows.iterator():
+        exercise_id = item.session_exercise.exercise_id
+        achieved_at = min(item.logged_at, item.session.ended_at) if item.session.is_finished else item.logged_at
+        flagged = False
+        for kind, metric in RECORD_METRICS.items():
+            key = (exercise_id, kind)
+            record = records.get(key)
+            value = metric(item)
+            previous = best.get(key, (0, None, None))[0]
+            imported = record.imported_value if record and record.imported_at and record.imported_at <= achieved_at else 0
+            if value > previous:
+                best[key] = (value, item.pk, achieved_at)
+                flagged |= value > (imported or 0)
+        if item.is_personal_record != flagged:
+            item.is_personal_record = flagged
+            changed_flags.append(item)
+
+    new_bests = set()
+    for key in records.keys() | best.keys():
+        record = records.get(key)
+        value, set_id, achieved_at = best.get(key, (0, None, None))
+        if record and record.imported_value is not None and record.imported_value >= value:
+            value, set_id, achieved_at = record.imported_value, None, record.imported_at
+        if achieved_at is None:
+            record.delete()
             continue
-        if best is None or metric(best) <= 0:
-            if record:
-                record.delete()
-        elif record is None:
-            PersonalRecord.objects.create(
-                **scope, record_type=record_type, value=metric(best),
-                session_set=best, achieved_at=best.logged_at,
-            )
-        elif record.session_set_id != best.pk or record.value != metric(best):
-            record.session_set = best
-            record.value = metric(best)
-            record.achieved_at = best.logged_at
-            record.save(update_fields=["session_set", "value", "achieved_at"])
-    if edited is not None:
-        edited.is_personal_record = bool(beaten)
-        edited.save(update_fields=["is_personal_record"])
-    return new_best
+        if record is None:
+            record = PersonalRecord(user_id=user_id, exercise_id=key[0], record_type=key[1], value=0)
+        if set_id is not None and value > record.value:
+            new_bests.add(set_id)
+        record.value, record.session_set_id, record.achieved_at = value, set_id, achieved_at
+        record.save()
+    SessionSet.objects.bulk_update(changed_flags, ["is_personal_record"], batch_size=300)
+    return new_bests

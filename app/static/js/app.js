@@ -263,3 +263,16 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("fitness-theme", newTheme);
     });
 })();
+(function setTrainingTimeZone() {
+    const zone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!zone) return;
+    const value = "fitness_timezone=" + encodeURIComponent(zone);
+    if (document.cookie.split(";").some((cookie) => cookie.trim() === value)) return;
+    document.cookie = value + "; Path=/; Max-Age=31536000; SameSite=Lax" +
+        (location.protocol === "https:" ? "; Secure" : "");
+    if (zone !== document.documentElement.dataset.timeZone &&
+        document.querySelector("[data-timezone-refresh], [data-analytics]") &&
+        document.cookie.split(";").some((cookie) => cookie.trim() === value)) {
+        location.replace(location.href);
+    }
+})();

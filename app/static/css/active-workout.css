@@ -77,6 +77,8 @@
 .workout-progress progress::-moz-progress-bar { background: var(--accent); border-radius: inherit; }
 
 .workout-grid { min-width: 0; }
+.workout-session-actions { display: flex; justify-content: flex-end; margin: -.6rem 0 .55rem; }
+.workout-session-actions a { display: inline-flex; align-items: center; min-block-size: 2.5rem; color: var(--muted); font-size: .8rem; }
 .workout-exercises { display: grid; gap: .75rem; min-width: 0; }
 .workout-exercise,
 .workout-summary-hero,
@@ -330,7 +332,8 @@
 .workout-preview-media img[hidden] { display: none; }
 .workout-preview-info h3 { margin: 0 0 .1rem; font-size: .82rem; }
 .workout-preview-info p { margin: 0 0 .65rem; white-space: pre-line; color: var(--muted); font-size: .82rem; text-align: start; }
-.workout-completion form { padding: .8rem 1rem 1rem; }
+.workout-completion form, #workout-empty { padding: .8rem 1rem 1rem; }
+#workout-empty > p { margin: 0; }
 .workout-completion label { margin-block-start: .35rem; }
 .workout-completion select { width: auto; min-width: 6rem; }
 .workout-completion-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; margin-block-start: .75rem; }

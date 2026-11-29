@@ -1,54 +1,140 @@
-{% extends "base.html" %}
-{% load i18n %}
-
-{% block title %}{% trans "Workout history" %} &middot; FitPlanner{% endblock %}
-
+{% extends "workouts/history_shell.html" %}
+{% load i18n l10n %}
 {% block content %}
-<div class="card">
-  <h2>{% trans "Workout history" %}</h2>
-  {% if sessions %}
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>{% trans "Date" %}</th>
-            <th>{% trans "Session" %}</th>
-            <th>{% trans "Plan" %}</th>
-            <th>{% trans "Duration" %}</th>
-            <th>{% trans "Sets" %}</th>
-            <th>{% trans "Volume (kg)" %}</th>
-            <th>{% trans "Rating" %}</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for session in sessions %}
-            <tr>
-              <td>{{ session.started_at|date:"Y-m-d H:i" }}</td>
-              <td><a href="{% url 'workouts:detail' session.pk %}">{{ session.name }}</a></td>
-              <td>{{ session.plan.name|default:"&mdash;" }}</td>
-              <td>
-                {% if session.is_finished %}
-                  {{ session.duration_minutes }} {% trans "min" %}
-                {% else %}
-                  <span class="tag">{% trans "in progress" %}</span>
-                {% endif %}
-              </td>
-              <td>{{ session.total_sets }}</td>
-              <td>{{ session.total_volume|floatformat:1 }}</td>
-              <td>{{ session.rating|default:"&mdash;" }}</td>
-              <td>
-                {% if not session.is_finished %}
-                  <a class="btn" href="{% url 'workouts:active' session.pk %}">{% trans "Continue" %}</a>
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="empty">{% trans "No sessions recorded yet. Start one from a saved plan." %}</p>
+<section class="history" data-history data-timezone-refresh>
+  <header class="history-heading">
+    <h1>{% trans "Workout History" %}</h1>
+    <nav class="history-tabs" aria-label="{% trans 'History view' %}">
+      <a href="{% url 'workouts:sessions' %}{% if list_query %}?{{ list_query }}{% endif %}"{% if not calendar %} aria-current="page"{% endif %}>{% include "workouts/_icon.html" with icon="list" %}{% trans "List" %}</a>
+      <a href="?{{ calendar_query }}"{% if calendar %} aria-current="page"{% endif %}>{% include "workouts/_icon.html" with icon="calendar" %}{% trans "Calendar" %}</a>
+    </nav>
+  </header>
+
+  {% if current_workout %}
+    {% with session=current_workout %}
+    <article class="history-active">
+      <div class="history-active-icon">{% include "workouts/_icon.html" with icon="dumbbell" %}</div>
+      <div class="history-active-main">
+        <span class="history-active-label">{% trans "Workout in progress" %}</span>
+        <h2><bdi>{{ session.name }}</bdi></h2>
+        <p class="history-card-context">
+          <time datetime="{{ session.started_at|date:'c' }}" data-history-digits>{{ session.started_at|date:"j E Y, H:i" }}</time>
+          <span data-history-digits>{% blocktrans count count=current_progress.logged %}{{ count }} set logged{% plural %}{{ count }} sets logged{% endblocktrans %}</span>
+        </p>
+        {% if current_progress.planned != None %}
+        <div class="history-active-progress">
+          <progress value="{{ current_progress.matched|unlocalize }}" max="{{ current_progress.planned|unlocalize }}" aria-label="{% trans 'Planned set progress' %}"></progress>
+          <span data-history-digits>{% blocktrans with done=current_progress.matched total=current_progress.planned %}{{ done }} of {{ total }} planned sets{% endblocktrans %}</span>
+        </div>
+        {% endif %}
+      </div>
+      <div class="history-inline-actions">
+        <a class="history-button history-button--primary" href="{% url 'workouts:active' session.pk %}">{% trans "Continue Workout" %}</a>
+        <a class="history-text-link" href="{% url 'workouts:discard' session.pk %}?from=history{% if history_state %}&amp;history={{ history_state|urlencode }}{% endif %}">{% trans "Discard Workout" %}</a>
+      </div>
+    </article>
+    {% endwith %}
   {% endif %}
-</div>
+  {% if recovery_workouts %}
+    <details class="history-recovery"{% if not current_workout %} open{% endif %}>
+      <summary>
+        <span>{% include "workouts/_icon.html" with icon="clock" %}{% trans "Unfinished Workouts" %}</span>
+        <span data-history-digits>{{ recovery_workouts|length }}</span>
+      </summary>
+      {% if current_workout %}<p>{% trans "Resuming an older workout saves your current one here." %}</p>{% endif %}
+      <ul>
+        {% for session in recovery_workouts %}
+        <li>
+          <div>
+            <strong><bdi>{{ session.name }}</bdi></strong>
+            <div class="history-card-context">
+              <time datetime="{{ session.started_at|date:'c' }}" data-history-digits>{{ session.started_at|date:"j E Y, H:i" }}</time>
+              <span data-history-digits>{% blocktrans count count=session.set_count %}{{ count }} set logged{% plural %}{{ count }} sets logged{% endblocktrans %}</span>
+            </div>
+          </div>
+          <div class="history-inline-actions">
+            <form method="post" action="{% url 'workouts:resume' session.pk %}" data-history-submit>
+              {% csrf_token %}<button type="submit" class="history-button history-button--quiet">{% trans "Resume" %}</button>
+            </form>
+            <a class="history-text-link" href="{% url 'workouts:discard' session.pk %}?from=history{% if history_state %}&amp;history={{ history_state|urlencode }}{% endif %}">{% trans "Discard Workout" %}</a>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+
+  {% if has_history %}
+  <form class="history-filters" method="get">
+    {% if calendar %}<input type="hidden" name="view" value="calendar"><input type="hidden" name="month" value="{{ calendar.month_value }}">{% endif %}
+    <div class="history-filter-search">
+      <label for="{{ filters.q.id_for_label }}">{{ filters.q.label }}</label>
+      <div class="history-search-input">{% include "workouts/_icon.html" with icon="search" %}{{ filters.q }}</div>
+      {{ filters.q.errors }}
+    </div>
+    <div class="history-program-filter">{{ filters.program.label_tag }}{{ filters.program }}{{ filters.program.errors }}</div>
+    <button type="button" class="history-button history-button--quiet history-date-filter-toggle" data-date-filter-toggle aria-controls="advanced-date-filters" hidden>
+      {% include "workouts/_icon.html" with icon="filters" %}{% trans "Date filters" %}
+      {% if filters.period.value or selected %}<span class="history-calendar-dot" aria-hidden="true"></span>{% endif %}
+    </button>
+    <div class="history-filter-actions">
+      <button class="history-button history-button--primary" type="submit">{% trans "Apply Filters" %}</button>
+    </div>
+    <div class="history-filter-fields" id="advanced-date-filters" data-date-filters{% if advanced_open %} data-open{% endif %}>
+      <div>{{ filters.period.label_tag }}{{ filters.period }}{{ filters.period.errors }}</div>
+      <div data-history-exact-date>{{ filters.date.label_tag }}{{ filters.date }}{{ filters.date.errors }}</div>
+      {% if calendar and selected %}<input type="hidden" name="date" value="{{ selected|date:'Y-m-d' }}" data-calendar-date disabled>{% endif %}
+      <div class="history-custom-filters" data-history-custom>
+        <div>{{ filters.start.label_tag }}{{ filters.start }}{{ filters.start.errors }}</div>
+        <div>{{ filters.end.label_tag }}{{ filters.end }}{{ filters.end.errors }}</div>
+      </div>
+    </div>
+    {% if is_filtered %}<a class="history-text-link history-reset" href="{% url 'workouts:sessions' %}{% if calendar %}?view=calendar&amp;month={{ calendar.month_value }}{% endif %}">{% trans "Reset Filters" %}</a>{% endif %}
+  </form>
+  <template data-history-picker-template>
+    <button type="button" class="history-picker-button" data-day-label="{% trans 'Open date picker' %}" data-month-label="{% trans 'Open month picker' %}">{% include "workouts/_icon.html" with icon="calendar" %}</button>
+  </template>
+  {% else %}
+    <div class="history-empty history-empty--onboarding">
+      <span class="history-empty-icon">{% include "workouts/_icon.html" with icon="dumbbell" %}</span>
+      {% if current_workout %}
+        <h2>{% trans "Your history starts when you finish" %}</h2>
+        <p>{% trans "Finish your current workout to see its sets and exercises here." %}</p>
+      {% else %}
+        <h2>{% trans "Your training starts here" %}</h2>
+        <p>{% trans "Log your first workout to build a history you can review and repeat." %}</p>
+        <a class="history-button history-button--primary" href="{{ first_workout_url }}">{% trans "Start Your First Workout" %}</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if calendar %}
+    {% include "workouts/_calendar.html" %}
+    {% if selected and has_history %}<h2 class="history-period history-selected" data-history-digits>{{ selected|date:"l, j E Y" }}</h2>{% endif %}
+  {% endif %}
+  {% for month, sessions in groups %}
+    <section class="history-month"{% if not calendar %} aria-labelledby="history-month-{{ forloop.counter }}"{% endif %}>
+      {% if not calendar %}<h2 class="history-period" id="history-month-{{ forloop.counter }}" data-history-digits>{{ month|date:"E Y" }}</h2>{% endif %}
+      <div class="history-items">
+        {% for session in sessions %}{% include "workouts/_history_card.html" %}{% endfor %}
+      </div>
+    </section>
+  {% empty %}
+    {% if has_history and selected or has_history and not calendar %}
+      <div class="history-empty">
+        <span class="history-empty-icon">{% include "workouts/_icon.html" with icon="calendar" %}</span>
+        <h2>{% trans "No workouts match your filters" %}</h2>
+        <p>{% trans "Try a different search or date." %}</p>
+        <a class="history-button history-button--quiet" href="{% url 'workouts:sessions' %}{% if calendar %}?view=calendar&amp;month={{ calendar.month_value }}{% endif %}">{% trans "Clear Filters" %}</a>
+      </div>
+    {% endif %}
+  {% endfor %}
+  {% if page.has_other_pages %}
+    <nav class="history-pagination" aria-label="{% trans 'Workout history pages' %}">
+      {% if page.has_previous %}<a class="history-button history-button--quiet" href="?{% if history_query %}{{ history_query }}&amp;{% endif %}page={{ page.previous_page_number|unlocalize }}">{% include "workouts/_icon.html" with icon="back" %}{% trans "Previous" %}</a>{% endif %}
+      <span data-history-digits>{% blocktrans with current=page.number pages=page.paginator.num_pages %}Page {{ current }} of {{ pages }}{% endblocktrans %}</span>
+      {% if page.has_next %}<a class="history-button history-button--quiet" href="?{% if history_query %}{{ history_query }}&amp;{% endif %}page={{ page.next_page_number|unlocalize }}">{% trans "Next" %}{% include "workouts/_icon.html" with icon="forward" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
 {% endblock %}

@@ -1,0 +1,20 @@
+{% load i18n %}
+<details class="history-menu" data-history-menu>
+  <summary class="history-icon-button" aria-label="{% trans 'Workout actions' %}">
+    {% include "workouts/_icon.html" with icon="menu" %}
+  </summary>
+  <div class="history-menu-items">
+    <a href="{% url 'workouts:edit' session.pk %}{% if history_state %}?history={{ history_state|urlencode }}{% endif %}">
+      {% include "workouts/_icon.html" with icon="edit" %}{% trans "Edit Workout" %}
+    </a>
+    <a href="{% url 'workouts:repeat' session.pk %}{% if history_state %}?history={{ history_state|urlencode }}{% endif %}">
+      {% include "workouts/_icon.html" with icon="repeat" %}{% trans "Repeat Workout" %}
+    </a>
+    <a href="{% url 'workouts:save_day' session.pk %}{% if history_state %}?history={{ history_state|urlencode }}{% endif %}">
+      {% include "workouts/_icon.html" with icon="save" %}{% trans "Save as Workout Day" %}
+    </a>
+    <a class="history-danger-link" href="{% url 'workouts:delete' session.pk %}{% if from_list %}?from=history{% if history_state %}&amp;history={{ history_state|urlencode }}{% endif %}{% elif history_state %}?history={{ history_state|urlencode }}{% endif %}">
+      {% include "workouts/_icon.html" with icon="trash" %}{% trans "Delete Workout" %}
+    </a>
+  </div>
+</details>

@@ -1,0 +1,38 @@
+{% load i18n %}
+<section class="history-calendar" aria-labelledby="history-calendar-month">
+  <div class="history-calendar-heading">
+    <div class="history-month-nav">
+      {% if calendar.previous %}<a class="history-icon-button" href="?{{ calendar.previous }}" aria-label="{% trans 'Previous month' %}">{% include "workouts/_icon.html" with icon="back" %}</a>{% endif %}
+      <h2 id="history-calendar-month" data-history-digits>{{ calendar.month|date:"E Y" }}</h2>
+      {% if calendar.next %}<a class="history-icon-button" href="?{{ calendar.next }}" aria-label="{% trans 'Next month' %}">{% include "workouts/_icon.html" with icon="forward" %}</a>{% endif %}
+    </div>
+    <form method="get" class="history-month-jump">
+      {% for name, value in calendar.jump %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <input type="hidden" name="view" value="calendar">
+      <label class="history-sr" for="jump-month">{% trans "Jump to month" %}</label>
+      <input id="jump-month" name="month" type="text" inputmode="text" value="{{ calendar.month_value }}" dir="ltr" maxlength="7" autocomplete="off" data-history-number data-history-picker="month" required>
+      <button class="history-button history-button--quiet" type="submit">{% trans "Go" %}</button>
+    </form>
+  </div>
+  <table class="history-calendar-table">
+    <thead><tr>
+      <th scope="col">{% trans "Mon" %}</th><th scope="col">{% trans "Tue" %}</th><th scope="col">{% trans "Wed" %}</th><th scope="col">{% trans "Thu" %}</th><th scope="col">{% trans "Fri" %}</th><th scope="col">{% trans "Sat" %}</th><th scope="col">{% trans "Sun" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for week in calendar.weeks %}<tr>
+      {% for item in week %}
+        <td{% if not item.same_month %} class="history-calendar-outside"{% endif %}>
+          {% if item.query %}
+            <a href="?{{ item.query }}" class="history-calendar-date{% if item.active %} has-workouts{% endif %}{% if item.selected %} is-selected{% elif item.day == calendar_today %} is-today{% endif %}" aria-label="{{ item.day|date:'l, j E Y' }}{% if item.active %} · {% trans 'Workouts recorded' %}{% endif %}"{% if item.selected %} aria-current="date"{% endif %}>
+              <span data-history-digits>{{ item.day|date:"j" }}</span>{% if item.active %}<span class="history-calendar-dot" aria-hidden="true"></span>{% endif %}
+            </a>
+          {% else %}
+            <span class="history-calendar-date{% if item.day == calendar_today %} is-today{% endif %}" data-history-digits{% if item.day == calendar_today %} aria-current="date"{% endif %}>{{ item.day|date:"j" }}</span>
+          {% endif %}
+        </td>
+      {% endfor %}
+    </tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if not selected %}<p class="history-calendar-hint"><span class="history-calendar-dot" aria-hidden="true"></span>{% trans "Select a marked date to view its workouts." %}</p>{% endif %}
+</section>

@@ -121,8 +121,9 @@ def edit_exercise(request, pk):
 def delete_exercise(request, pk):
     exercise = get_object_or_404(Exercise, pk=pk)
     if request.method == "POST":
-        exercise.delete()
-        messages.success(request, _("Exercise '%(name)s' deleted.") % {"name": exercise.name})
+        exercise.is_active = False
+        exercise.save(update_fields=["is_active"])
+        messages.success(request, _("Exercise '%(name)s' retired.") % {"name": exercise.name})
         return redirect("exercises:manage")
     return render(request, "exercises/confirm_delete.html", {"exercise": exercise})
 

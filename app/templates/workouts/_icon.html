@@ -1,0 +1,20 @@
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{% if icon == "calendar" %}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>
+{% elif icon == "list" %}<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+{% elif icon == "search" %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>
+{% elif icon == "filters" %}<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--card)"/><circle cx="15" cy="17" r="2" fill="var(--card)"/>
+{% elif icon == "clock" %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{% elif icon == "dumbbell" %}<path d="M6.5 7v10M17.5 7v10M3.5 9v6M20.5 9v6M6.5 12h11M3.5 12h3m11 0h3"/>
+{% elif icon == "sets" %}<path d="M9 6h11M9 12h11M9 18h11M3 6l1 1 2-2m-3 7 1 1 2-2m-3 7 1 1 2-2"/>
+{% elif icon == "record" %}<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v5m-4 2h8"/>
+{% elif icon == "menu" %}<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
+{% elif icon == "back" %}<path d="m15 6-6 6 6 6"/>
+{% elif icon == "forward" %}<path d="m9 6 6 6-6 6"/>
+{% elif icon == "edit" %}<path d="m15 6 3 3M5 19l4-.8L20 7l-3-3L6 15z"/>
+{% elif icon == "repeat" %}<path d="M19 8H7a3 3 0 0 0-3 3m12-6 3 3-3 3m-11 5h12a3 3 0 0 0 3-3M8 13l-3 3 3 3"/>
+{% elif icon == "save" %}<path d="M5 4h14v16l-7-4-7 4z"/>
+{% elif icon == "trash" %}<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>
+{% elif icon == "play" %}<path d="m9 5 11 7-11 7z"/>
+{% elif icon == "check" %}<path d="m5 12 4 4 10-10"/>
+{% endif %}
+</svg>

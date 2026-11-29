@@ -1,8 +1,9 @@
-{% load i18n %}
+{% load i18n tz %}
 {% get_current_language as LANGUAGE_CODE %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
+{% get_current_timezone as CURRENT_TIME_ZONE %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-time-zone="{{ CURRENT_TIME_ZONE }}">
 {% load static %}
 <head>
   <meta charset="utf-8">
@@ -46,9 +47,9 @@
         </a>
         <a class="nav-link" href="{% url 'workouts:sessions' %}"{% if current_namespace == 'workouts' %} aria-current="page"{% endif %}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/>
+            <path d="M3 11a9 9 0 1 1 2.4 7M3 4v7h7m2-4v5l3 2"/>
           </svg>
-          <span>{% trans "Sessions" %}</span>
+          <span>{% trans "History" %}</span>
         </a>
       </nav>
       {% endwith %}
