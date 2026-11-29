@@ -2591,3 +2591,682 @@ msgstr "تم التحقّق من عنوان بريدك الإلكتروني وت
 
 msgid "weekly workout goal history"
 msgstr "سجل أهداف التدريب الأسبوعية"
+
+#: .\templates\base.html:52
+msgid "History"
+msgstr "سجل التدريبات"
+
+#: .\templates\workouts\_actions.html:8
+#: .\templates\workouts\edit_workout.html:3
+#: .\templates\workouts\edit_workout.html:7
+#: .\templates\workouts\session_detail.html:18
+msgid "Edit Workout"
+msgstr "تعديل التدريب"
+
+#: .\templates\workouts\_actions.html:11
+#: .\templates\workouts\repeat_workout.html:3
+#: .\templates\workouts\repeat_workout.html:8
+msgid "Repeat Workout"
+msgstr "تكرار التدريب"
+
+#: .\templates\workouts\_actions.html:14
+#: .\templates\workouts\save_workout_day.html:3
+#: .\templates\workouts\save_workout_day.html:7
+msgid "Save as Workout Day"
+msgstr "حفظ كيوم تدريبي"
+
+#: .\templates\workouts\_actions.html:17
+#: .\templates\workouts\confirm_removal.html:3
+#: .\templates\workouts\confirm_removal.html:8
+#: .\templates\workouts\confirm_removal.html:21
+msgid "Delete Workout"
+msgstr "حذف التدريب"
+
+#: .\templates\workouts\_calendar.html:5
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+#: .\templates\workouts\_calendar.html:7
+msgid "Next month"
+msgstr "الشهر التالي"
+
+#: .\templates\workouts\_calendar.html:12
+msgid "Jump to month"
+msgstr "الانتقال إلى شهر"
+
+#: .\templates\workouts\_calendar.html:14
+msgid "Go"
+msgstr "اذهب"
+
+#: .\templates\workouts\session_list.html:39
+msgid "Filters"
+msgstr "الفلاتر"
+
+#: .\workouts\history.py:32
+msgid "YYYY-MM-DD"
+msgstr "سنة-شهر-يوم"
+
+#: .\templates\workouts\session_list.html:56
+msgid "Open date picker"
+msgstr "فتح محدد التاريخ"
+
+#: .\templates\workouts\session_list.html:56
+msgid "Open month picker"
+msgstr "فتح محدد الشهر"
+
+#: .\templates\workouts\_calendar.html:19
+msgid "Mon"
+msgstr "إث"
+
+#: .\templates\workouts\_calendar.html:19
+msgid "Tue"
+msgstr "ثل"
+
+#: .\templates\workouts\_calendar.html:19
+msgid "Wed"
+msgstr "أر"
+
+#: .\templates\workouts\_calendar.html:19
+msgid "Thu"
+msgstr "خم"
+
+#: .\templates\workouts\_calendar.html:19
+msgid "Fri"
+msgstr "جم"
+
+#: .\templates\workouts\_calendar.html:19
+msgid "Sat"
+msgstr "سب"
+
+#: .\templates\workouts\_calendar.html:19
+msgid "Sun"
+msgstr "أح"
+
+#: .\templates\workouts\_calendar.html:26
+msgid "Workouts recorded"
+msgstr "تدريبات مسجلة"
+
+#: .\templates\workouts\_calendar.html:37
+msgid "Select a marked date to view its workouts."
+msgstr "اختر يومًا مميزًا لعرض تدريباته."
+
+#: .\templates\workouts\_edit_set.html:4
+msgid "New set"
+msgstr "مجموعة جديدة"
+
+#: .\templates\workouts\_history_card.html:15
+msgid "Duration unavailable"
+msgstr "المدة غير متاحة"
+
+#: .\templates\workouts\_history_card.html:22
+msgid "View Workout"
+msgstr "عرض التدريب"
+
+#: .\templates\workouts\active_session.html:37
+#: .\templates\workouts\confirm_removal.html:3
+#: .\templates\workouts\confirm_removal.html:8
+#: .\templates\workouts\confirm_removal.html:21
+#: .\templates\workouts\repeat_workout.html:17
+#: .\templates\workouts\session_list.html:26
+msgid "Discard Workout"
+msgstr "إلغاء التدريب"
+
+#: .\templates\workouts\confirm_removal.html:14
+msgid ""
+"All sets logged in this active workout will be removed. Your training "
+"program will be kept."
+msgstr ""
+"ستُحذف جميع المجموعات المسجلة في هذا التدريب الجاري. سيبقى برنامجك التدريبي "
+"محفوظًا."
+
+#: .\templates\workouts\confirm_removal.html:16
+msgid ""
+"This workout and its logged sets will be permanently removed. Personal "
+"records will be recalculated. Your training program will be kept."
+msgstr ""
+"سيُحذف هذا التدريب ومجموعاته المسجلة نهائيًا وتُعاد حسابات أرقامك القياسية. "
+"سيبقى برنامجك التدريبي محفوظًا."
+
+#: .\templates\workouts\edit_workout.html:6
+#: .\templates\workouts\repeat_workout.html:6
+#: .\templates\workouts\save_workout_day.html:6
+msgid "Back to Workout"
+msgstr "العودة إلى التدريب"
+
+#: .\templates\workouts\edit_workout.html:30
+msgid "Save Changes"
+msgstr "حفظ التغييرات"
+
+#: .\templates\workouts\edit_workout.html:33
+msgid "Leave without saving?"
+msgstr "المغادرة دون حفظ؟"
+
+#: .\templates\workouts\edit_workout.html:34
+msgid "Your changes to this workout will be lost."
+msgstr "ستفقد تغييراتك على هذا التدريب."
+
+#: .\templates\workouts\edit_workout.html:36
+msgid "Keep Editing"
+msgstr "متابعة التعديل"
+
+#: .\templates\workouts\edit_workout.html:37
+msgid "Discard Changes"
+msgstr "تجاهل التغييرات"
+
+#: .\templates\workouts\history_shell.html:3
+#: .\templates\workouts\session_list.html:6
+msgid "Workout History"
+msgstr "سجل التدريبات"
+
+#: .\templates\workouts\repeat_workout.html:14 .\workouts\history_views.py:135
+#: .\workouts\views.py:38
+msgid "Continue or discard your active workout before starting another one."
+msgstr "تابع تدريبك الجاري أو ألغِه قبل بدء تدريب آخر."
+
+#: .\templates\workouts\repeat_workout.html:23
+msgid "Starting targets"
+msgstr "أهداف التدريب الجديد"
+
+#: .\templates\workouts\repeat_workout.html:28
+msgid "Retired exercise · kept in this workout"
+msgstr "تمرين مستبعد من المكتبة · سيبقى في هذا التدريب"
+
+#: .\templates\workouts\repeat_workout.html:33
+msgid "From recorded performance"
+msgstr "من الأداء المسجل"
+
+#: .\templates\workouts\repeat_workout.html:33
+msgid "From saved workout targets"
+msgstr "من أهداف التدريب المحفوظة"
+
+#: .\templates\workouts\repeat_workout.html:35
+msgid "No targets available. You can log sets manually."
+msgstr "لا توجد أهداف محفوظة. يمكنك تسجيل المجموعات يدويًا."
+
+#: .\templates\workouts\repeat_workout.html:51 .\workouts\history_views.py:138
+msgid "This workout has no exercises to repeat."
+msgstr "لا توجد تمارين لتكرارها في هذا التدريب."
+
+#: .\templates\workouts\save_workout_day.html:12 .\workouts\history.py:38
+msgid "Training program"
+msgstr "البرنامج التدريبي"
+
+#: .\templates\workouts\save_workout_day.html:14
+msgid "Choose a program"
+msgstr "اختر برنامجًا"
+
+#: .\templates\workouts\save_workout_day.html:18
+msgid "Review Targets"
+msgstr "مراجعة الأهداف"
+
+#: .\templates\workouts\save_workout_day.html:19
+msgid "Create a program to save your first reusable workout day."
+msgstr "أنشئ برنامجًا لحفظ أول يوم تدريبي قابل للتكرار."
+
+#: .\templates\workouts\save_workout_day.html:29
+msgid ""
+"The targets below use your logged sets. Adjust them or exclude an exercise "
+"before saving."
+msgstr ""
+"تستند هذه الأهداف إلى مجموعاتك المسجلة. يمكنك تعديلها أو استبعاد تمرين قبل "
+"الحفظ."
+
+#: .\templates\workouts\save_workout_day.html:34
+msgid "Include in workout day"
+msgstr "إضافة إلى اليوم التدريبي"
+
+#: .\templates\workouts\save_workout_day.html:48
+msgid "This workout has no exercises to save."
+msgstr "لا توجد تمارين لحفظها في هذا التدريب."
+
+#: .\templates\workouts\save_workout_day.html:51
+msgid "Save Workout Day"
+msgstr "حفظ اليوم التدريبي"
+
+#: .\templates\workouts\session_detail.html:6
+msgid "Back to History"
+msgstr "العودة إلى سجل التدريبات"
+
+#: .\templates\workouts\session_detail.html:23
+msgid "Unavailable"
+msgstr "غير متاحة"
+
+#: .\templates\workouts\session_detail.html:24
+#: .\templates\workouts\session_detail.html:33
+msgid "Performed exercises"
+msgstr "التمارين المنفذة"
+
+#: .\templates\workouts\session_detail.html:26
+msgid "Planned sets completed"
+msgstr "إنجاز المجموعات المخططة"
+
+#: .\templates\workouts\session_detail.html:27
+msgid "Personal record sets"
+msgstr "مجموعات بأرقام قياسية"
+
+#: .\templates\workouts\session_detail.html:38
+#, python-format
+msgid "Preview %(name)s"
+msgstr "عرض حركة %(name)s"
+
+#: .\templates\workouts\session_detail.html:63
+msgid "Compare planned and logged sets"
+msgstr "مقارنة المجموعات المخططة والمسجلة"
+
+#: .\templates\workouts\session_detail.html:65
+msgid "Planned"
+msgstr "المخطط"
+
+#: .\templates\workouts\session_detail.html:65
+msgid "Logged"
+msgstr "المسجل"
+
+#: .\templates\workouts\session_detail.html:69
+msgid "No planned target"
+msgstr "لا يوجد هدف مخطط"
+
+#: .\templates\workouts\session_detail.html:75
+msgid "Not logged"
+msgstr "لم تُسجَّل"
+
+#: .\templates\workouts\session_detail.html:86
+msgid "No sets logged"
+msgstr "لا توجد مجموعات مسجلة"
+
+#: .\templates\workouts\session_detail.html:87
+msgid "This workout has no recorded exercise performance."
+msgstr "لا يتضمن هذا التدريب أداء تمارين مسجلًا."
+
+#: .\templates\workouts\session_detail.html:94
+msgid "Close"
+msgstr "إغلاق"
+
+#: .\templates\workouts\session_detail.html:97
+msgid "The animation could not be loaded."
+msgstr "تعذّر تحميل العرض المتحرك."
+
+#: .\templates\workouts\session_list.html:7
+msgid "History view"
+msgstr "طريقة عرض السجل"
+
+#: .\templates\workouts\session_list.html:8
+msgid "List"
+msgstr "القائمة"
+
+#: .\templates\workouts\session_list.html:9
+msgid "Calendar"
+msgstr "التقويم"
+
+#: .\templates\workouts\session_list.html:51
+msgid "Apply Filters"
+msgstr "تطبيق الفلاتر"
+
+#: .\templates\workouts\session_list.html:52
+msgid "Reset Filters"
+msgstr "إعادة ضبط الفلاتر"
+
+#: .\templates\workouts\session_list.html:75
+msgid "No workouts match your filters"
+msgstr "لا توجد تدريبات توافق فلاترك"
+
+#: .\templates\workouts\session_list.html:76
+msgid "Try a different search or date."
+msgstr "جرّب عبارة بحث أو تاريخًا آخر."
+
+#: .\templates\workouts\session_list.html:78
+msgid "No completed workouts yet"
+msgstr "لا توجد تدريبات مكتملة بعد"
+
+#: .\templates\workouts\session_list.html:79
+msgid "Finished workouts will appear here."
+msgstr "ستظهر التدريبات هنا بعد إنهائها."
+
+#: .\templates\workouts\session_list.html:86
+msgid "Workout history pages"
+msgstr "صفحات سجل التدريبات"
+
+#: .\templates\workouts\session_list.html:88
+#, python-format
+msgid "Page %(current)s of %(pages)s"
+msgstr "صفحة %(current)s من %(pages)s"
+
+#: .\workouts\forms.py:91
+msgid "Enter a weight, repetition count, or duration for this set."
+msgstr "أدخل وزنًا أو عدد تكرارات أو مدة لهذه المجموعة."
+
+#: .\workouts\forms.py:102
+msgid "These sets changed. Reload the workout before saving."
+msgstr "تغيّرت هذه المجموعات. أعد تحميل التدريب قبل الحفظ."
+
+#: .\workouts\forms.py:104
+msgid "A logged set was submitted more than once."
+msgstr "أُرسلت إحدى المجموعات المسجلة أكثر من مرة."
+
+#: .\workouts\forms.py:158
+msgid "Workout day name"
+msgstr "اسم اليوم التدريبي"
+
+#: .\workouts\forms.py:200
+msgid "A workout day can contain only one entry for each exercise."
+msgstr "لا يمكن تكرار التمرين نفسه داخل اليوم التدريبي."
+
+#: .\workouts\forms.py:218
+#, python-format
+msgid "Resolve the conflict for %(exercise)s before saving."
+msgstr "عالج التعارض في %(exercise)s قبل الحفظ."
+
+#: .\workouts\forms.py:221
+#, python-format
+msgid "Check the targets for %(exercise)s."
+msgstr "تحقّق من أهداف %(exercise)s."
+
+#: .\workouts\forms.py:226
+msgid "Select between 1 and 100 exercises to save."
+msgstr "اختر من تمرين واحد إلى ١٠٠ تمرين للحفظ."
+
+#: .\workouts\history.py:21
+msgid "This month"
+msgstr "هذا الشهر"
+
+#: .\workouts\history.py:22
+msgid "Last month"
+msgstr "الشهر الماضي"
+
+#: .\workouts\history.py:22
+msgid "Custom date range"
+msgstr "نطاق تواريخ مخصص"
+
+#: .\workouts\history.py:37
+msgid "Search workouts"
+msgstr "البحث في التدريبات"
+
+#: .\workouts\history.py:39
+msgid "Date range"
+msgstr "نطاق التاريخ"
+
+#: .\workouts\history.py:40
+msgid "From"
+msgstr "من"
+
+#: .\workouts\history.py:41
+msgid "To"
+msgstr "إلى"
+
+#: .\workouts\history.py:42
+msgid "Training date"
+msgstr "تاريخ التدريب"
+
+#: .\workouts\history.py:46
+msgid "All programs"
+msgstr "جميع البرامج"
+
+#: .\workouts\history.py:47
+msgid "Workout, program, or exercise"
+msgstr "التدريب أو البرنامج أو التمرين"
+
+#: .\workouts\history.py:53
+msgid "Enter an end date on or after the start date."
+msgstr "أدخل تاريخ نهاية يوافق تاريخ البداية أو يأتي بعده."
+
+#: .\workouts\history.py:56
+msgid "Enter a date between years 2 and 9998."
+msgstr "أدخل تاريخًا بين عامَي ٢ و٩٩٩٨."
+
+#: .\workouts\history_views.py:66
+msgid "This workout changed elsewhere. Reload it before saving again."
+msgstr "تغيّر التدريب في مكان آخر. أعد تحميله قبل الحفظ مجددًا."
+
+#: .\workouts\history_views.py:75
+msgid "Workout changes saved."
+msgstr "حُفظت تغييرات التدريب."
+
+#: .\workouts\history_views.py:96
+msgid "Workout discarded."
+msgstr "أُلغي التدريب."
+
+#: .\workouts\history_views.py:96
+msgid "Workout deleted."
+msgstr "حُذف التدريب."
+
+#: .\workouts\history_views.py:141
+msgid ""
+"This workout changed elsewhere. Review the updated workout before "
+"continuing."
+msgstr "تغيّر التدريب في مكان آخر. راجع التدريب المحدّث قبل المتابعة."
+
+#: .\workouts\history_views.py:179
+msgid "The workout or destination changed. Reload before saving again."
+msgstr "تغيّر التدريب أو البرنامج المحدد. أعد التحميل قبل الحفظ مجددًا."
+
+#: .\workouts\history_views.py:184
+msgid "Workout day saved."
+msgstr "حُفظ اليوم التدريبي."
+
+#: .\workouts\reuse.py:91
+msgid "This exercise is no longer available in the catalog."
+msgstr "هذا التمرين لم يعد متاحًا في المكتبة."
+
+#: .\workouts\reuse.py:93
+msgid "This exercise conflicts with the program’s training goal."
+msgstr "هذا التمرين لا يتوافق مع الهدف التدريبي للبرنامج."
+
+#: .\workouts\reuse.py:95
+msgid "No logged sets are available for this exercise."
+msgstr "لا توجد مجموعات مسجلة لهذا التمرين."
+
+#: .\workouts\reuse.py:97
+msgid "A workout day supports up to 50 sets per exercise."
+msgstr "يسمح اليوم التدريبي بما يصل إلى ٥٠ مجموعة لكل تمرين."
+
+#: .\plans\views.py:351
+msgid "Program created. Review your workout day before saving."
+msgstr "أُنشئ البرنامج. راجع اليوم التدريبي قبل حفظه."
+
+#: .\templates\exercises\confirm_delete.html:4
+#: .\templates\exercises\confirm_delete.html:8
+#: .\templates\exercises\confirm_delete.html:15
+#: .\templates\exercises\manage.html:39
+msgid "Retire exercise"
+msgstr "استبعاد التمرين"
+
+#: .\templates\exercises\confirm_delete.html:10
+#, python-format
+msgid ""
+"Retire <strong>%(name)s</strong> from the exercise library? Existing plans "
+"and workout history will keep this exercise."
+msgstr ""
+"هل تريد استبعاد <strong>%(name)s</strong> من مكتبة التمارين؟ سيبقى التمرين "
+"في الخطط الحالية وسجل التدريبات."
+
+#: .\exercises\views.py:126
+#, python-format
+msgid "Exercise '%(name)s' retired."
+msgstr "استُبعد التمرين «%(name)s» من المكتبة."
+
+#: .\templates\workouts\_history_card.html:16
+#, python-format
+msgid "%(count)s exercise"
+msgid_plural "%(count)s exercises"
+msgstr[0] "%(count)s تمارين"
+msgstr[1] "%(count)s تمرين"
+msgstr[2] "%(count)s تمرينان"
+msgstr[3] "%(count)s تمارين"
+msgstr[4] "%(count)s تمرينًا"
+msgstr[5] "%(count)s تمرين"
+
+#: .\templates\workouts\_history_card.html:17
+#, python-format
+msgid "%(count)s set"
+msgid_plural "%(count)s sets"
+msgstr[0] "%(count)s مجموعات"
+msgstr[1] "%(count)s مجموعة"
+msgstr[2] "%(count)s مجموعتان"
+msgstr[3] "%(count)s مجموعات"
+msgstr[4] "%(count)s مجموعة"
+msgstr[5] "%(count)s مجموعة"
+
+#: .\templates\workouts\_history_card.html:18
+#, python-format
+msgid "%(count)s PR set"
+msgid_plural "%(count)s PR sets"
+msgstr[0] "%(count)s مجموعات قياسية"
+msgstr[1] "%(count)s مجموعة قياسية"
+msgstr[2] "%(count)s مجموعتان قياسيتان"
+msgstr[3] "%(count)s مجموعات قياسية"
+msgstr[4] "%(count)s مجموعة قياسية"
+msgstr[5] "%(count)s مجموعة قياسية"
+
+#: .\templates\workouts\repeat_workout.html:32
+#, python-format
+msgid "%(count)s target set"
+msgid_plural "%(count)s target sets"
+msgstr[0] "%(count)s مجموعات مستهدفة"
+msgstr[1] "%(count)s مجموعة مستهدفة"
+msgstr[2] "%(count)s مجموعتان مستهدفتان"
+msgstr[3] "%(count)s مجموعات مستهدفة"
+msgstr[4] "%(count)s مجموعة مستهدفة"
+msgstr[5] "%(count)s مجموعة مستهدفة"
+
+#: .\templates\workouts\session_list.html:21
+#, python-format
+msgid "%(count)s set logged"
+msgid_plural "%(count)s sets logged"
+msgstr[0] "%(count)s مجموعات مسجلة"
+msgstr[1] "%(count)s مجموعة مسجلة"
+msgstr[2] "%(count)s مجموعتان مسجلتان"
+msgstr[3] "%(count)s مجموعات مسجلة"
+msgstr[4] "%(count)s مجموعة مسجلة"
+msgstr[5] "%(count)s مجموعة مسجلة"
+
+#: templates/workouts/active_session.html:121 workouts/admin.py:30
+#: workouts/services.py:154 workouts/views.py:167
+msgid "Log at least one set before finishing, or discard this workout."
+msgstr "سجّل مجموعة واحدة على الأقل قبل إنهاء التدريب، أو ألغِه."
+
+#: templates/workouts/edit_workout.html:16
+#, python-format
+msgid "The session was open for %(duration)s."
+msgstr "بقيت جلسة التدريب مفتوحة لمدة %(duration)s."
+
+#: templates/workouts/edit_workout.html:17
+msgid ""
+"Enter the time you actually trained. The original duration includes any time"
+" the session was left open."
+msgstr ""
+"أدخل مدة تدريبك الفعلية. المدة الأصلية تشمل كامل الوقت الذي بقيت فيه الجلسة "
+"مفتوحة."
+
+#: templates/workouts/session_detail.html:23
+msgid "Recorded duration"
+msgstr "المدة المسجلة"
+
+#: templates/workouts/session_detail.html:25
+msgid "Elapsed session time"
+msgstr "الوقت المنقضي منذ البدء"
+
+#: templates/workouts/session_detail.html:90
+msgid ""
+"This entry is kept in History and does not count toward your training "
+"totals."
+msgstr "يبقى هذا التدريب محفوظًا في السجل، ولا يُحتسب ضمن إجمالي تدريباتك."
+
+#: templates/workouts/session_list.html:26
+msgid "Planned set progress"
+msgstr "إنجاز المجموعات المخططة"
+
+#: templates/workouts/session_list.html:27
+#, python-format
+msgid "%(done)s of %(total)s planned sets"
+msgstr "%(done)s من %(total)s مجموعة مخططة"
+
+#: templates/workouts/session_list.html:41
+msgid "Unfinished Workouts"
+msgstr "التدريبات غير المكتملة"
+
+#: templates/workouts/session_list.html:44
+msgid "Resuming an older workout saves your current one here."
+msgstr "عند استئناف تدريب سابق، سيُحفظ تدريبك الحالي هنا."
+
+#: templates/workouts/session_list.html:77
+msgid "Date filters"
+msgstr "تصفية حسب التاريخ"
+
+#: templates/workouts/session_list.html:101
+msgid "Your history starts when you finish"
+msgstr "يبدأ سجلك بعد إكمال تدريبك"
+
+#: templates/workouts/session_list.html:102
+msgid "Finish your current workout to see its sets and exercises here."
+msgstr "أكمل تدريبك الحالي لتظهر مجموعاته وتمارينه هنا."
+
+#: templates/workouts/session_list.html:105
+msgid "Log your first workout to build a history you can review and repeat."
+msgstr "سجّل تدريبك الأول لتتمكن من مراجعته أو تكراره لاحقًا."
+
+#: templates/workouts/session_list.html:106
+msgid "Start Your First Workout"
+msgstr "ابدأ تدريبك الأول"
+
+#: templates/workouts/session_list.html:128
+msgid "Clear Filters"
+msgstr "مسح عوامل التصفية"
+
+#: workouts/admin.py:24
+msgid "The workout cannot start in the future."
+msgstr "لا يمكن أن يبدأ التدريب في وقت لاحق."
+
+#: workouts/admin.py:26
+msgid "The finish time must be on or after the start time."
+msgstr "يجب أن يكون وقت الانتهاء في وقت البدء أو بعده."
+
+#: workouts/admin.py:34
+msgid "This user already has an active workout."
+msgstr "لدى هذا المستخدم تدريب جارٍ بالفعل."
+
+#: workouts/forms.py:55
+msgid "Recorded duration (minutes)"
+msgstr "المدة المسجلة (بالدقائق)"
+
+#: workouts/forms.py:78
+msgid "Enter at least one minute of training."
+msgstr "أدخل مدة تدريب لا تقل عن دقيقة واحدة."
+
+#: workouts/forms.py:81
+msgid ""
+"This session has an invalid elapsed time. Its recorded duration was kept."
+msgstr "الوقت المنقضي لهذه الجلسة غير صالح. حُفظت المدة المسجلة كما هي."
+
+#: workouts/forms.py:83
+msgid "Training time cannot exceed the elapsed session time."
+msgstr "لا يمكن أن تتجاوز مدة التدريب الوقت المنقضي للجلسة."
+
+#: workouts/history.py:26
+msgid "Specific date"
+msgstr "تاريخ محدد"
+
+#: workouts/history_views.py:125
+msgid "The previous workout is saved under Unfinished Workouts."
+msgstr "حُفظ التدريب السابق ضمن التدريبات غير المكتملة."
+
+#: workouts/models.py:20
+#, python-format
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s س %(minutes)s د"
+
+#: workouts/models.py:22
+#, python-format
+msgid "%(hours)s h"
+msgstr "%(hours)s س"
+
+#: workouts/models.py:23
+#, python-format
+msgid "%(minutes)s min"
+msgstr "%(minutes)s د"
+
+#: workouts/services.py:150
+msgid "This workout started in the future and cannot be finished yet."
+msgstr "لا يمكن إنهاء هذا التدريب الآن لأن وقت بدئه في المستقبل."
+
+#: workouts/views.py:51 workouts/views.py:98 workouts/views.py:162
+msgid "Resume this unfinished workout from History before logging sets."
+msgstr "استأنف هذا التدريب من سجل التدريبات قبل تسجيل المجموعات."

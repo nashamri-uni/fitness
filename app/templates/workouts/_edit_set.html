@@ -1,0 +1,10 @@
+{% load i18n %}
+<div class="history-edit-set" data-set-row>
+  {% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+  <strong data-history-digits>{% if form.instance.pk %}{% trans "Set" %} {{ form.instance.set_number }}{% else %}{% trans "New set" %}{% endif %}</strong>
+  <div class="history-set-fields">
+    {% for field in form.visible_fields %}{% if field.name != "DELETE" %}<div>{{ field.as_field_group }}</div>{% endif %}{% endfor %}
+  </div>
+  {% if form.DELETE %}<label class="history-remove-set">{{ form.DELETE }} <span>{% trans "Remove" %}</span></label>{% endif %}
+  {{ form.non_field_errors }}
+</div>

@@ -45,12 +45,12 @@ class AnalyticsTests(TestCase):
             evaluate_personal_record(set_obj)
         return session
 
-    def add_session_on(self, user, day, completed=True):
+    def add_session_on(self, user, day, completed=True, *, logged=True):
         started_at = timezone.make_aware(
             datetime.combine(day, time(10)),
             timezone.get_current_timezone(),
         )
-        return WorkoutSession.objects.create(
+        session = WorkoutSession.objects.create(
             user=user,
             plan=self.plan if user == self.user else None,
             name="Activity session",
@@ -58,6 +58,10 @@ class AnalyticsTests(TestCase):
             ended_at=started_at if completed else None,
             duration_minutes=60,
         )
+        if completed and logged:
+            entry = SessionExercise.objects.create(session=session, exercise=self.exercise)
+            entry.sets.create(reps_completed=1)
+        return session
 
     def test_improvement_metrics(self):
         self.add_session(60, [(1, 10, 60)])
@@ -179,7 +183,7 @@ class AnalyticsTests(TestCase):
                 timezone.get_current_timezone(),
             )
             UserProfile.objects.create(user=self.user, weekly_workout_goal=1)
-            WorkoutSession.objects.create(
+            session = WorkoutSession.objects.create(
                 user=self.user,
                 plan=self.plan,
                 name="Late local session",
@@ -187,6 +191,7 @@ class AnalyticsTests(TestCase):
                 ended_at=started_at,
                 duration_minutes=30,
             )
+            SessionExercise.objects.create(session=session, exercise=self.exercise).sets.create(reps_completed=1)
 
             progress = weekly_goal_progress(self.user)
 
@@ -276,7 +281,7 @@ class AnalyticsTests(TestCase):
 
         self.assertEqual(goal["sessions"], 1)
         self.assertEqual(recent, completed)
-        self.assertEqual((recent.exercise_count, recent.set_count), (0, 0))
+        self.assertEqual((recent.exercise_count, recent.set_count), (1, 1))
         self.assertEqual(response.context["active_session"].user_id, self.user.pk)
         self.assertNotContains(response, other_plan.name)
 
@@ -361,13 +366,13 @@ class AnalyticsTests(TestCase):
 
     def test_cardio_duration_and_missing_metrics(self):
         bike = Exercise.objects.create(name="Spin bike", name_ar="دراجة", exercise_type="cardio")
-        session = self.add_session_on(self.user, timezone.localdate() - timedelta(days=2))
+        session = self.add_session_on(self.user, timezone.localdate() - timedelta(days=2), logged=False)
         entry = SessionExercise.objects.create(session=session, exercise=bike)
         SessionSet.objects.bulk_create([
             SessionSet(session_exercise=entry, duration_seconds=40, reps_completed=2),
             SessionSet(session_exercise=entry, duration_seconds=20, reps_completed=4),
         ])
-        second = self.add_session_on(self.user, timezone.localdate() - timedelta(days=1))
+        second = self.add_session_on(self.user, timezone.localdate() - timedelta(days=1), logged=False)
         missing = SessionExercise.objects.create(session=second, exercise=bike)
         SessionSet.objects.create(session_exercise=missing)
         url = reverse("analytics:dashboard")

@@ -1,0 +1,23 @@
+{% load i18n %}
+{% url 'workouts:detail' session.pk as detail %}
+<article class="history-card">
+  <div class="history-date-tile" aria-hidden="true">
+    <strong data-history-digits>{{ session.started_at|date:"j" }}</strong>
+    <span>{{ session.started_at|date:"M" }}</span>
+  </div>
+  <div class="history-card-main">
+    <h3><bdi>{{ session.name }}</bdi></h3>
+    <div class="history-card-context">
+      <time datetime="{{ session.started_at|date:'c' }}" aria-label="{{ session.started_at|date:'j E Y, H:i' }}"><bdi data-history-digits>{{ session.started_at|date:"H:i" }}</bdi></time>
+      {% if session.program_title %}<bdi>{{ session.program_title }}</bdi>{% endif %}
+    </div>
+  </div>
+  <div class="history-card-menu">{% include "workouts/_actions.html" with from_list=True %}</div>
+  <ul class="history-card-metrics">
+      <li>{% include "workouts/_icon.html" with icon="clock" %}<span data-history-digits>{{ session.recorded_duration|default:_("Duration unavailable") }}</span></li>
+      <li>{% include "workouts/_icon.html" with icon="dumbbell" %}<span data-history-digits>{% blocktrans count count=session.performed_count %}{{ count }} exercise{% plural %}{{ count }} exercises{% endblocktrans %}</span></li>
+      <li>{% include "workouts/_icon.html" with icon="sets" %}<span data-history-digits>{% blocktrans count count=session.set_count %}{{ count }} set{% plural %}{{ count }} sets{% endblocktrans %}</span></li>
+      {% if session.record_count %}<li class="history-pr">{% include "workouts/_icon.html" with icon="record" %}<span data-history-digits>{% blocktrans count count=session.record_count %}{{ count }} PR set{% plural %}{{ count }} PR sets{% endblocktrans %}</span></li>{% endif %}
+  </ul>
+  <a class="history-card-view history-text-link" href="{{ detail }}{% if history_state %}?history={{ history_state|urlencode }}{% endif %}">{% trans "View Workout" %}{% include "workouts/_icon.html" with icon="forward" %}</a>
+</article>

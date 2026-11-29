@@ -36,7 +36,7 @@
             <td>{% if exercise.is_active %}{% trans "yes" %}{% else %}{% trans "no" %}{% endif %}</td>
             <td>
               <a class="btn btn-secondary" href="{% url 'exercises:edit' exercise.pk %}">{% trans "Edit" %}</a>
-              <a class="btn btn-danger" href="{% url 'exercises:delete' exercise.pk %}">{% trans "Delete" %}</a>
+              {% if exercise.is_active %}<a class="btn btn-danger" href="{% url 'exercises:delete' exercise.pk %}">{% trans "Retire exercise" %}</a>{% endif %}
             </td>
           </tr>
         {% endfor %}

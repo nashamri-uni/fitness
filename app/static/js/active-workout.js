@@ -380,6 +380,7 @@
     if (!response.ok) {
       const error = new Error(payload.error || labels.error);
       error.incomplete = payload.incomplete;
+      error.empty = payload.empty;
       throw error;
     }
     return payload;
@@ -554,11 +555,21 @@
     form.querySelector('button[type="submit"]').textContent = incomplete ? labels.finishIncomplete : labels.finish;
   }
 
+  function setEmptyCompletion(empty) {
+    const notice = byId("workout-empty");
+    notice.hidden = !empty;
+    form.hidden = empty;
+    if (completion.open) {
+      (empty ? notice.querySelector("button") : form.querySelector("[autofocus]")).focus();
+    }
+  }
+
   finish.addEventListener("click", () => {
     if (pending || finishing) return;
     byId("workout-completion-error").hidden = true;
     setIncomplete(progress() > 0);
     completion.showModal();
+    setEmptyCompletion(!exercises.some((exercise) => exercise.rows.some((row) => row.logged)));
   });
   completion.addEventListener("cancel", (event) => {
     if (finishing) event.preventDefault();
@@ -580,6 +591,7 @@
       errorBox.textContent = error instanceof TypeError ? labels.error : error.message;
       errorBox.hidden = false;
       if (error.incomplete) setIncomplete(true);
+      if (error.empty) setEmptyCompletion(true);
       submit.disabled = false;
       finishing = false;
     }

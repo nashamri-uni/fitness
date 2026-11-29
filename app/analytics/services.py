@@ -6,7 +6,9 @@ from django.utils import timezone
 
 from accounts.models import UserProfile, WeeklyWorkoutGoalHistory
 from plans.models import WorkoutPlan
-from workouts.models import PersonalRecord, SessionSet, WorkoutSession
+from workouts.models import PersonalRecord, SessionSet
+from workouts.records import completed_records, display_records
+from workouts.services import trained_sessions
 
 
 def _local_week_bounds(monday):
@@ -36,9 +38,7 @@ def weekly_goal_progress(user, week_start=None):
         goal = history.goal_days if history else None
 
     started_at_values = list(
-        WorkoutSession.objects.filter(
-            user=user,
-            ended_at__isnull=False,
+        trained_sessions(user).filter(
             started_at__gte=start,
             started_at__lt=end,
         ).values_list("started_at", flat=True)
@@ -64,10 +64,8 @@ def completed_sessions_this_week(user):
     monday = today - timedelta(days=today.weekday())
     start, end = _local_week_bounds(monday)
     return (
-        WorkoutSession.objects
+        trained_sessions(user)
         .filter(
-            user=user,
-            ended_at__isnull=False,
             started_at__gte=start,
             started_at__lt=end,
         )
@@ -78,8 +76,10 @@ def completed_sessions_this_week(user):
 
 def summary(user, weeks=12):
     """Headline numbers for the analytics dashboard."""
-    sessions = WorkoutSession.objects.filter(user=user, ended_at__isnull=False)
-    sets = SessionSet.objects.filter(session_exercise__session__user=user)
+    sessions = trained_sessions(user)
+    sets = SessionSet.objects.filter(
+        session_exercise__session__user=user, session_exercise__session__ended_at__isnull=False,
+    )
     goal_progress = weekly_goal_progress(user)
 
     start = timezone.now() - timedelta(weeks=weeks)
@@ -94,7 +94,7 @@ def summary(user, weeks=12):
         "total_volume_kg": round(sum(s.volume for s in sets), 1),
         "avg_session_minutes": round(sessions.aggregate(a=Avg("duration_minutes"))["a"] or 0, 1),
         "avg_rpe": round(sets.filter(rpe__isnull=False).aggregate(a=Avg("rpe"))["a"] or 0, 1),
-        "personal_records": PersonalRecord.objects.filter(user=user).count(),
+        "personal_records": completed_records(user).count(),
         "distinct_exercises": sets.aggregate(
             c=Count("session_exercise__exercise", distinct=True)
         )["c"],
@@ -155,9 +155,7 @@ def workout_activity(user, weeks=12):
         monday = first_monday + timedelta(weeks=week_number)
         activity_by_week[monday] = {}
 
-    sessions = WorkoutSession.objects.filter(
-        user=user,
-        ended_at__isnull=False,
+    sessions = trained_sessions(user).filter(
         started_at__gte=start,
         started_at__lt=end,
     ).values_list("started_at", flat=True)
@@ -188,21 +186,21 @@ def workout_activity(user, weeks=12):
 def exercise_progress(user, limit=10):
     """Per-exercise improvement metrics: first logged value vs. current best (FREQ-10)."""
     best = {}
-    for record in PersonalRecord.objects.filter(
-        user=user, record_type=PersonalRecord.RecordType.MAX_WEIGHT
+    for record in completed_records(user).filter(
+        record_type=PersonalRecord.RecordType.MAX_WEIGHT
     ).select_related("exercise"):
         best[record.exercise_id] = {
             "id": record.exercise_id,
             "name": record.exercise.display_name(),
-            "current": record.value,
+            "current": record.completed_value,
         }
 
     # First weight the user logged for each exercise.
     first_values = {}
     rows = (
         SessionSet.objects
-        .filter(session_exercise__session__user=user, weight_kg__gt=0)
-        .order_by("logged_at")
+        .filter(session_exercise__session__user=user, session_exercise__session__ended_at__isnull=False, weight_kg__gt=0)
+        .order_by("session_exercise__session__started_at", "logged_at", "pk")
         .values("session_exercise__exercise_id", "weight_kg")
     )
     for row in rows:
@@ -227,7 +225,7 @@ def exercise_progress(user, limit=10):
 
 
 def recent_personal_records(user, limit=10):
-    return PersonalRecord.objects.filter(user=user).select_related("exercise")[:limit]
+    return display_records(completed_records(user).select_related("exercise").order_by("-completed_at", "-pk")[:limit])
 
 
 def training_streak(user, weeks=None):
@@ -235,11 +233,7 @@ def training_streak(user, weeks=None):
     today = timezone.localdate()
     current_monday = today - timedelta(days=today.weekday())
     _, end = _local_week_bounds(current_monday)
-    sessions = WorkoutSession.objects.filter(
-        user=user,
-        ended_at__isnull=False,
-        started_at__lt=end,
-    )
+    sessions = trained_sessions(user).filter(started_at__lt=end)
     if weeks is not None:
         first_monday = current_monday - timedelta(weeks=weeks - 1)
         start, _ = _local_week_bounds(first_monday)

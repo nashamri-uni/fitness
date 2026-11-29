@@ -1,0 +1,56 @@
+{% extends "workouts/history_shell.html" %}
+{% load i18n l10n %}
+{% block title %}{% trans "Save as Workout Day" %} · FitPlanner{% endblock %}
+{% block content %}
+<section class="history history-detail" data-history>
+  <a class="history-back" href="{{ detail_url }}">{% include "workouts/_icon.html" with icon="back" %}{% trans "Back to Workout" %}</a>
+  <header class="history-form-title"><h1>{% trans "Save as Workout Day" %}</h1><p><bdi>{{ session.name }}</bdi></p></header>
+  <form method="get" class="history-form-card history-destination">
+    {% if history_state %}<input type="hidden" name="history" value="{{ history_state }}">{% endif %}
+    {% if programs %}
+      <div>
+        <label for="workout-program">{% trans "Training program" %}</label>
+        <select id="workout-program" name="program" required>
+          <option value="">{% trans "Choose a program" %}</option>
+          {% for program in programs %}<option value="{{ program.pk|unlocalize }}"{% if program.pk == destination.pk %} selected{% endif %}>{{ program.name }}{% if program.goal %} · {{ program.get_goal_display }}{% endif %}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="history-button history-button--quiet" type="submit">{% trans "Review Targets" %}</button>
+    {% else %}<p>{% trans "Create a program to save your first reusable workout day." %}</p>{% endif %}
+    <a class="history-text-link" href="{% url 'plans:create' %}?from_workout={{ session.pk|unlocalize }}{% if history_state %}&amp;history={{ history_state|urlencode }}{% endif %}">{% trans "Create workout program" %}</a>
+  </form>
+  {% if destination %}
+    <form method="post" data-history-submit>
+      {% csrf_token %}
+      <input type="hidden" name="revision" value="{{ revision }}">
+      <div class="history-form-card">
+        {{ form.non_field_errors }}
+        {{ form.name.as_field_group }}
+        <p class="history-muted">{% trans "The targets below use your logged sets. Adjust them or exclude an exercise before saving." %}</p>
+      </div>
+      {% for row in rows %}
+      <fieldset class="history-form-card history-edit-exercise" data-import-exercise>
+        <legend><bdi>{{ row.entry.exercise.display_name }}</bdi></legend>
+        <label class="history-include"><input type="checkbox" name="include" value="{{ row.entry.pk|unlocalize }}"{% if row.include %} checked{% endif %}> {% trans "Include in workout day" %}</label>
+        {% if row.warnings %}<ul class="history-warnings">{% for warning in row.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>{% endif %}
+        <div data-import-targets>
+          {{ row.sets.management_form }}
+          {{ row.sets.non_form_errors }}
+          {% for form in row.sets %}
+            <div class="history-edit-set">
+              <strong data-history-digits>{% trans "Set" %} {{ forloop.counter }}</strong>
+              <div class="history-set-fields">{% for field in form %}{% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}<div>{{ field.as_field_group }}</div>{% endif %}{% endfor %}</div>
+              {{ form.non_field_errors }}
+            </div>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% empty %}<div class="history-empty"><p>{% trans "This workout has no exercises to save." %}</p></div>{% endfor %}
+      <div class="history-form-footer history-form-footer--sticky">
+        <a class="history-button history-button--quiet" href="{{ detail_url }}">{% trans "Cancel" %}</a>
+        {% if revision and rows %}<button class="history-button history-button--primary" type="submit">{% trans "Save Workout Day" %}</button>{% endif %}
+      </div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

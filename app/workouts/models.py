@@ -1,7 +1,26 @@
 """Workout session models (FREQ-8, FREQ-10, FREQ-11)."""
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import models
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext, gettext_lazy as _
+
+
+def elapsed_minutes(started_at, ended_at):
+    if ended_at is None or ended_at < started_at:
+        return None
+    return max(1, (ended_at - started_at) // timedelta(minutes=1))
+
+
+def duration_label(minutes):
+    if not minutes:
+        return ""
+    hours, remaining = divmod(minutes, 60)
+    if hours and remaining:
+        return gettext("%(hours)s h %(minutes)s min") % {"hours": hours, "minutes": remaining}
+    if hours:
+        return gettext("%(hours)s h") % {"hours": hours}
+    return gettext("%(minutes)s min") % {"minutes": remaining}
 
 
 class WorkoutSession(models.Model):
@@ -19,14 +38,27 @@ class WorkoutSession(models.Model):
         db_column="Plan_ID",
     )
     name = models.CharField(max_length=120, db_column="Name", verbose_name=_("Name"))
+    source_program_id = models.PositiveBigIntegerField(null=True, blank=True, db_column="Source_Program_ID")
+    source_program_name = models.CharField(max_length=120, blank=True, db_column="Source_Program_Name")
     started_at = models.DateTimeField(db_column="Started_At", verbose_name=_("Started at"))
     ended_at = models.DateTimeField(null=True, blank=True, db_column="Ended_At", verbose_name=_("Ended at"))
+    needs_recovery = models.BooleanField(default=False, editable=False, db_column="Needs_Recovery")
     duration_minutes = models.PositiveIntegerField(default=0, db_column="Duration_Minutes", verbose_name=_("Duration (minutes)"))
     notes = models.TextField(blank=True, db_column="Notes", verbose_name=_("Notes"))
     rating = models.PositiveSmallIntegerField(null=True, blank=True, db_column="Rating", verbose_name=_("Rating"))
 
     class Meta:
         ordering = ["-started_at"]
+        indexes = [
+            models.Index(fields=["user", "-started_at", "-id"], condition=models.Q(ended_at__isnull=False),
+                         name="workout_history_timeline"),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"], condition=models.Q(ended_at__isnull=True, needs_recovery=False),
+                name="uniq_user_active_workout",
+            ),
+        ]
         verbose_name = _("workout session")
         verbose_name_plural = _("workout sessions")
 
@@ -36,6 +68,18 @@ class WorkoutSession(models.Model):
     @property
     def is_finished(self):
         return self.ended_at is not None
+
+    @property
+    def elapsed_minutes(self):
+        return elapsed_minutes(self.started_at, self.ended_at)
+
+    @property
+    def recorded_duration(self):
+        return duration_label(self.duration_minutes)
+
+    @property
+    def elapsed_duration(self):
+        return duration_label(self.elapsed_minutes)
 
     def total_volume(self):
         return sum(s.volume for entry in self.exercises.all() for s in entry.sets.all())
@@ -58,7 +102,7 @@ class SessionExercise(models.Model):
         WorkoutSession, on_delete=models.CASCADE, related_name="exercises", db_column="Session_ID"
     )
     exercise = models.ForeignKey(
-        "exercises.Exercise", on_delete=models.CASCADE, related_name="session_entries", db_column="Exercise_ID"
+        "exercises.Exercise", on_delete=models.PROTECT, related_name="session_entries", db_column="Exercise_ID"
     )
     order = models.PositiveIntegerField(default=1, db_column="Order", verbose_name=_("Order"))
     notes = models.CharField(max_length=255, blank=True, db_column="Notes", verbose_name=_("Notes"))
@@ -136,6 +180,8 @@ class PersonalRecord(models.Model):
         db_column="Session_Set_ID",
     )
     achieved_at = models.DateTimeField(db_column="Achieved_At", verbose_name=_("Achieved at"))
+    imported_value = models.FloatField(null=True, blank=True, db_column="Imported_Value")
+    imported_at = models.DateTimeField(null=True, blank=True, db_column="Imported_At")
 
     class Meta:
         ordering = ["-achieved_at"]

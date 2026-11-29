@@ -93,6 +93,7 @@ class SessionTests(TestCase):
 
     def test_finish_session_calculates_duration(self):
         session = start_session(self.user, self.plan)
+        session.exercises.get().sets.create(reps_completed=8)
         session.started_at = timezone.now() - timedelta(minutes=45)
         session.save()
         finish_session(session, notes="Good session", rating=4)
@@ -109,6 +110,7 @@ class SessionTests(TestCase):
 
     def test_history_and_detail_pages(self):
         session = start_session(self.user, self.plan)
+        session.exercises.get().sets.create(reps_completed=8)
         finish_session(session)
         self.assertEqual(self.client.get(reverse("workouts:sessions")).status_code, 200)
         self.assertEqual(self.client.get(reverse("workouts:detail", args=[session.pk])).status_code, 200)
@@ -140,6 +142,8 @@ class SessionTests(TestCase):
 
         unfinished = start_session(self.user, self.plan)
         unfinished.exercises.get().sets.create(reps_completed=99, weight_kg=100)
+        unfinished.needs_recovery = True
+        unfinished.save(update_fields=["needs_recovery"])
         session = start_session(self.user, self.plan)
         other = User.objects.create_user(username="other")
         private = start_session(other, self.plan)
@@ -210,10 +214,15 @@ class SessionTests(TestCase):
         self.assertTrue(past_set.is_personal_record)
 
     def test_finish_incomplete_is_explicit_and_finish_is_idempotent(self):
+        PlanSet.objects.create(plan_exercise=self.plan.exercises.get(), set_number=2, reps=8, weight_kg=80)
         session = start_session(self.user, self.plan)
         entry = session.exercises.get()
         url = reverse("workouts:complete", args=[session.pk])
         headers = {"X-Requested-With": "XMLHttpRequest"}
+        empty = self.client.post(url, {"allow_incomplete": "yes"}, headers=headers)
+        self.assertEqual(empty.status_code, 400)
+        self.assertTrue(empty.json()["empty"])
+        self.assertEqual(self.log_json(entry).status_code, 200)
         response = self.client.post(url, headers=headers)
         self.assertEqual(response.status_code, 400)
         self.assertTrue(response.json()["incomplete"])
@@ -225,7 +234,7 @@ class SessionTests(TestCase):
         session.refresh_from_db()
         self.assertEqual((session.ended_at, session.notes, session.rating), (finished, "Later", 4))
         self.assertEqual(self.log_json(entry).status_code, 409)
-        self.assertFalse(entry.sets.exists())
+        self.assertEqual(entry.sets.count(), 1)
 
     def test_workout_mutations_require_owner_post_and_csrf(self):
         session = start_session(self.user, self.plan)
@@ -253,5 +262,6 @@ class SessionTests(TestCase):
         self.assertContains(response, "إنهاء التمرين")
         self.assertNotContains(response, 'id="workout-rest"')
         self.assertNotContains(response, 'data-action="rpe"')
+        session.exercises.get().sets.create(reps_completed=8)
         finish_session(session)
         self.assertContains(self.client.get(reverse("workouts:detail", args=[session.pk])), "اكتمل التمرين")

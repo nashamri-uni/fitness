@@ -1,0 +1,47 @@
+{% extends "workouts/history_shell.html" %}
+{% load i18n %}
+{% block title %}{% trans "Edit Workout" %} · FitPlanner{% endblock %}
+{% block content %}
+<section class="history history-detail" data-history>
+  <a class="history-back" href="{{ detail_url }}">{% include "workouts/_icon.html" with icon="back" %}{% trans "Back to Workout" %}</a>
+  <header class="history-form-title"><h1>{% trans "Edit Workout" %}</h1><p><bdi>{{ session.name }}</bdi></p></header>
+  <form method="post" data-history-dirty data-history-submit>
+    {% csrf_token %}
+    <input type="hidden" name="revision" value="{{ revision }}">
+    <div class="history-form-card">
+      {{ form.non_field_errors }}
+      {{ form.name.as_field_group }}
+      <div class="history-duration-edit">
+        {{ form.duration_minutes.as_field_group }}
+        {% if session.elapsed_duration %}<p class="history-muted" data-history-digits>{% blocktrans with duration=session.elapsed_duration %}The session was open for {{ duration }}.{% endblocktrans %}</p>{% endif %}
+        <p class="history-muted">{% trans "Enter the time you actually trained. The original duration includes any time the session was left open." %}</p>
+      </div>
+      {{ form.notes.as_field_group }}
+    </div>
+    {% for entry, formset in rows %}
+    <fieldset class="history-form-card history-edit-exercise" data-history-sets>
+      <legend><bdi>{{ entry.exercise.display_name }}</bdi></legend>
+      {{ formset.management_form }}
+      {{ formset.non_form_errors }}
+      <div data-existing-sets>
+        {% for form in formset %}{% include "workouts/_edit_set.html" %}{% empty %}<p data-no-sets class="history-muted">{% trans "No sets logged." %}</p>{% endfor %}
+      </div>
+      <template data-set-template>{% include "workouts/_edit_set.html" with form=formset.empty_form %}</template>
+      <button class="history-button history-button--quiet" type="button" data-add-set hidden>+ {% trans "Add set" %}</button>
+    </fieldset>
+    {% endfor %}
+    <div class="history-form-footer history-form-footer--sticky">
+      <a class="history-button history-button--quiet" href="{{ detail_url }}" data-history-cancel>{% trans "Cancel" %}</a>
+      {% if revision %}<button class="history-button history-button--primary" type="submit">{% trans "Save Changes" %}</button>{% endif %}
+    </div>
+    <dialog class="history-preview history-leave" data-history-leave aria-labelledby="history-leave-title">
+      <h2 id="history-leave-title">{% trans "Leave without saving?" %}</h2>
+      <p>{% trans "Your changes to this workout will be lost." %}</p>
+      <div class="history-inline-actions">
+        <button class="history-button history-button--quiet" type="button" data-history-stay>{% trans "Keep Editing" %}</button>
+        <a class="history-button history-button--danger" href="{{ detail_url }}" data-history-leave-link>{% trans "Discard Changes" %}</a>
+      </div>
+    </dialog>
+  </form>
+</section>
+{% endblock %}

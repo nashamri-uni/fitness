@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{% trans "Delete exercise" %} &middot; FitPlanner{% endblock %}
+{% block title %}{% trans "Retire exercise" %} &middot; FitPlanner{% endblock %}
 
 {% block content %}
 <div class="card form-panel form-panel--compact">
-  <h2>{% trans "Delete exercise" %}</h2>
+  <h2>{% trans "Retire exercise" %}</h2>
   <p>
-    {% blocktrans with name=exercise.name %}Are you sure you want to delete <strong>{{ name }}</strong>? All plan and session entries that reference it will also be removed.{% endblocktrans %}
+    {% blocktrans with name=exercise.display_name %}Retire <strong>{{ name }}</strong> from the exercise library? Existing plans and workout history will keep this exercise.{% endblocktrans %}
   </p>
   <form method="post">
     {% csrf_token %}
     <div class="form-actions">
-      <button type="submit" class="btn-danger">{% trans "Yes, delete" %}</button>
+      <button type="submit" class="btn-danger">{% trans "Retire exercise" %}</button>
       <a class="btn btn-secondary" href="{% url 'exercises:manage' %}">{% trans "Cancel" %}</a>
     </div>
   </form>
