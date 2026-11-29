@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .forms import ProfileForm
-from .models import User, UserProfile, WeeklyWorkoutGoalHistory
+from .models import FitnessGoal, User, UserProfile, WeeklyWorkoutGoalHistory
 
 
 class RegisterTests(TestCase):
@@ -190,6 +190,50 @@ class RegisterTests(TestCase):
             5,
         )
 
+    def test_profile_page_displays_selected_fitness_goal_dropdown(self):
+        user = User.objects.create_user(username="goaluser", password="pw12345678")
+        UserProfile.objects.create(user=user, fitness_goal=FitnessGoal.STRENGTH)
+        self.client.login(username="goaluser", password="pw12345678")
+
+        response = self.client.get(reverse("accounts:profile"))
+
+        self.assertContains(response, '<select name="fitness_goal"')
+        self.assertContains(response, '<option value="strength" selected>')
+        self.assertContains(response, '<option value="weight_loss">Weight loss</option>')
+
+    def test_profile_form_rejects_arbitrary_fitness_goal(self):
+        user = User.objects.create_user(username="invalidgoal", password="pw12345678")
+        profile = UserProfile.objects.create(user=user, fitness_goal=FitnessGoal.STRENGTH)
+
+        form = ProfileForm(
+            data={"fitness_goal": "something I made up"},
+            instance=profile,
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("fitness_goal", form.errors)
+        profile.refresh_from_db()
+        self.assertEqual(profile.fitness_goal, FitnessGoal.STRENGTH)
+
+    def test_profile_form_preserves_legacy_fitness_goal(self):
+        user = User.objects.create_user(username="legacygoal", password="pw12345678")
+        profile = UserProfile.objects.create(user=user, fitness_goal="old free-text goal")
+        form = ProfileForm(
+            data={
+                "date_of_birth": "",
+                "height_cm": "",
+                "weight_kg": "",
+                "fitness_goal": "old free-text goal",
+                "weekly_workout_goal": "",
+            },
+            instance=profile,
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        form.save()
+        profile.refresh_from_db()
+        self.assertEqual(profile.fitness_goal, "old free-text goal")
+
     def test_profile_form_rejects_goals_outside_one_to_seven_days(self):
         user = User.objects.create_user(username="dana", password="pw12345678")
         form = ProfileForm(
@@ -224,6 +268,8 @@ class LanguageTests(TestCase):
         self.assertIn("الملف الشخصي", html)
         self.assertIn("css/rtl.css", html)
         self.assertIn("الهدف الأسبوعي للتمرين (أيام)", html)
+        self.assertIn("قوة", html)
+        self.assertIn("إنقاص الوزن", html)
         self.assertIn('data-label-light="التبديل إلى الوضع الداكن"', html)
         self.assertIn('data-label-dark="التبديل إلى الوضع الفاتح"', html)
         register_response = self.client.get(reverse("accounts:register"))

@@ -9,6 +9,15 @@ from django.utils.translation import gettext_lazy as _
 WEEKLY_WORKOUT_GOAL_CHOICES = tuple((days, str(days)) for days in range(1, 8))
 
 
+class FitnessGoal(models.TextChoices):
+    STRENGTH = "strength", _("Strength")
+    HYPERTROPHY = "hypertrophy", _("Hypertrophy")
+    CARDIO = "cardio", _("Cardio")
+    ENDURANCE = "endurance", _("Endurance")
+    WEIGHT_LOSS = "weight_loss", _("Weight loss")
+    MAINTENANCE = "maintenance", _("Maintenance")
+
+
 class User(AbstractUser):
     """Application user (report schema: User)."""
 
@@ -55,7 +64,13 @@ class UserProfile(models.Model):
     date_of_birth = models.DateField(blank=True, null=True, db_column="Date_Of_Birth", verbose_name=_("Date of birth"))
     height_cm = models.FloatField(blank=True, null=True, db_column="Height_Cm", verbose_name=_("Height (cm)"))
     weight_kg = models.FloatField(blank=True, null=True, db_column="Weight_Kg", verbose_name=_("Weight (kg)"))
-    fitness_goal = models.CharField(max_length=100, blank=True, db_column="Fitness_Goal", verbose_name=_("Fitness goal"))
+    fitness_goal = models.CharField(
+        max_length=100,
+        blank=True,
+        choices=FitnessGoal.choices,
+        db_column="Fitness_Goal",
+        verbose_name=_("Fitness goal"),
+    )
     weekly_workout_goal = models.PositiveSmallIntegerField(
         blank=True,
         null=True,

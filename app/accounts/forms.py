@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .emails import normalize_email, users_with_email
-from .models import User, UserProfile, WeeklyWorkoutGoalHistory, WEEKLY_WORKOUT_GOAL_CHOICES
+from .models import FitnessGoal, User, UserProfile, WeeklyWorkoutGoalHistory, WEEKLY_WORKOUT_GOAL_CHOICES
 
 
 EMAIL_IN_USE = _("This email address is already in use.")
@@ -213,6 +213,26 @@ class ProfileForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._previous_weekly_workout_goal = self.instance.weekly_workout_goal
+        stored_fitness_goal = self.instance.fitness_goal
+        self._legacy_fitness_goal = (
+            stored_fitness_goal
+            if stored_fitness_goal and stored_fitness_goal not in FitnessGoal.values
+            else None
+        )
+        if self._legacy_fitness_goal is not None:
+            self.fields["fitness_goal"].choices = [
+                *self.fields["fitness_goal"].choices,
+                (self._legacy_fitness_goal, self._legacy_fitness_goal),
+            ]
+
+    def _get_validation_exclusions(self):
+        exclude = super()._get_validation_exclusions()
+        if (
+            self._legacy_fitness_goal is not None
+            and self.cleaned_data.get("fitness_goal") == self._legacy_fitness_goal
+        ):
+            exclude.add("fitness_goal")
+        return exclude
 
     def save(self, commit=True):
         profile = super().save(commit=False)
