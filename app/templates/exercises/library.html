@@ -78,7 +78,7 @@
     {% if page_obj.has_previous %}
       <a class="btn btn-secondary" href="?page={{ page_obj.previous_page_number }}{% for k, v in selected.items %}{% if k != 'page' %}&amp;{{ k }}={{ v }}{% endif %}{% endfor %}">{% trans "Previous" %}</a>
     {% endif %}
-    <span class="pill">
+    <span class="pill" style="display: inline-flex; align-items: center; justify-content: center;">
       {% blocktrans with number=page_obj.number total=paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktrans %}
     </span>
     {% if page_obj.has_next %}
