@@ -12,6 +12,7 @@
     <a href="#technology-stack"><img src="https://img.shields.io/badge/Django-MVT-2563eb?style=flat-square&amp;labelColor=151e2e&amp;logo=django&amp;logoColor=white" alt="Django MVT"></a>
     <a href="#technology-stack"><img src="https://img.shields.io/badge/SQLite-database-2563eb?style=flat-square&amp;labelColor=151e2e&amp;logo=sqlite&amp;logoColor=white" alt="SQLite database"></a>
     <a href="#technology-stack"><img src="https://img.shields.io/badge/JavaScript-vanilla-2563eb?style=flat-square&amp;labelColor=151e2e&amp;logo=javascript&amp;logoColor=white" alt="Vanilla JavaScript"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/nashamri-uni/fitness?style=flat-square&labelColor=151e2e&color=2563eb" alt="License"></a>
   </p>
   <p>
     <a href="#features"><img src="https://img.shields.io/badge/Language-English%20%2F%20Arabic-2563eb?style=flat-square&amp;labelColor=151e2e" alt="English and Arabic"></a>
