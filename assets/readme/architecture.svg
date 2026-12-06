@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="880" height="500" role="img" aria-labelledby="title description">
+  <title id="title">FitPlanner system architecture</title>
+  <desc id="description">Browser requests pass through Django middleware and URL routing to the views in accounts, exercises, plans, workouts and analytics. Views render localized templates and use services and Django models backed by SQLite.</desc>
+  <style>
+    svg {
+      --background: #F3F6FB;
+      --card: #FFFFFF;
+      --text: #172236;
+      --muted: #536279;
+      --border: #DCE4EE;
+      --accent: #2563EB;
+      --highlight: #EFF6FF;
+      font-family: Inter, system-ui, 'Segoe UI', sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --background: #0B1120;
+        --card: #151E2E;
+        --text: #F1F5F9;
+        --muted: #94A3B8;
+        --border: #29374B;
+        --highlight: #1B3155;
+      }
+    }
+    .background { fill: var(--background); stroke: var(--border); }
+    .node { fill: var(--card); stroke: var(--border); }
+    .views { fill: var(--highlight); stroke: var(--accent); }
+    .label { fill: var(--text); font-weight: 700; font-size: 23px; }
+    .detail { fill: var(--muted); font-size: 17px; }
+    .flow { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+    .arrow { fill: var(--accent); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 7 8" refX="6.5" refY="4" markerWidth="4" markerHeight="4" orient="auto">
+      <path class="arrow" d="M0 0L7 4L0 8Z"/>
+    </marker>
+  </defs>
+
+  <rect class="background" x=".5" y=".5" width="879" height="499" rx="22"/>
+
+  <g class="flow" marker-end="url(#arrow)">
+    <path d="M440 94V116"/>
+    <path d="M440 181V203"/>
+    <path d="M440 282V298H231V322"/>
+    <path d="M440 282V298H649V322"/>
+    <path d="M649 395V419"/>
+  </g>
+
+  <g text-anchor="middle">
+    <rect class="node" x="285" y="30" width="310" height="64" rx="12"/>
+    <text class="label" x="440" y="56">Browser</text>
+    <text class="detail" x="440" y="79">HTML, CSS and JavaScript</text>
+
+    <rect class="node" x="235" y="117" width="410" height="64" rx="12"/>
+    <text class="label" x="440" y="143">Django middleware and routing</text>
+    <text class="detail" x="440" y="166">Sessions, locale and URL configuration</text>
+
+    <rect class="views" x="127" y="204" width="626" height="78" rx="12"/>
+    <text class="label" x="440" y="236">Django views</text>
+    <text class="detail" x="440" y="260">accounts · exercises · plans · workouts · analytics</text>
+
+    <rect class="node" x="46" y="323" width="370" height="72" rx="12"/>
+    <text class="label" x="231" y="353">Templates</text>
+    <text class="detail" x="231" y="377">Localized pages and static assets</text>
+
+    <rect class="node" x="464" y="323" width="370" height="72" rx="12"/>
+    <text class="label" x="649" y="353">Services and models</text>
+    <text class="detail" x="649" y="377">Training logic and Django ORM</text>
+
+    <rect class="node" x="501" y="420" width="296" height="50" rx="12"/>
+    <text class="label" x="649" y="453">SQLite</text>
+  </g>
+</svg>

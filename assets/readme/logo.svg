@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-labelledby="title">
+  <title id="title">FitPlanner dumbbell</title>
+  <path fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+        d="M6.5 7v10M17.5 7v10M3.5 9v6M20.5 9v6M6.5 12h11M3.5 12h3m11 0h3"/>
+</svg>
