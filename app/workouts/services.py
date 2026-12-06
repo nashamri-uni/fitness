@@ -67,7 +67,7 @@ def evaluate_personal_record(session_set):
 
 
 @transaction.atomic
-def start_session(user, plan, name=None):
+def start_session(user, plan, name=None, *, started_at=None):
     """Create a session from a plan and copy the planned exercises into it (UC-18)."""
     lock_workouts(user)
     program = plan.program if plan.program.user_id == user.pk else None
@@ -75,6 +75,7 @@ def start_session(user, plan, name=None):
         user,
         plan=plan,
         name=name or plan.name,
+        started_at=started_at or timezone.now,
         source_program_id=program.pk if program else None,
         source_program_name=program.name if program else "",
     )
@@ -140,11 +141,11 @@ def start_or_resume_session(user, plan_pk):
     return current_workouts(user).first() or start_session(user, plan)
 
 
-def finish_session(session, notes="", rating=None, *, has_sets=None):
+def finish_session(session, notes="", rating=None, *, has_sets=None, ended_at=None):
     """Close a session and store the performance summary."""
     if session.is_finished:
         return session
-    ended_at = timezone.now()
+    ended_at = ended_at or timezone.now()
     duration = elapsed_minutes(session.started_at, ended_at)
     if duration is None:
         raise ValidationError(_("This workout started in the future and cannot be finished yet."))
