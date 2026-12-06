@@ -36,7 +36,7 @@ FitPlanner is a browser-based workout planner and training log for strength and 
 
 [About FitPlanner](#about-fitplanner) · [Features](#features) · [Screenshots](#screenshots) · [Technology Stack](#technology-stack) · [Quick Start](#quick-start)
 
-[Authentication](#authentication) · [System Architecture](#system-architecture) · [Project Structure](#project-structure) · [Testing](#testing) · [Contributors](#contributors) · [Documentation](#documentation)
+[Authentication](#authentication) · [System Architecture](#system-architecture) · [Project Structure](#project-structure) · [Testing](#testing) · [Contributors](#contributors) · [Documentation](#documentation) · [License](#license)
 
 ## Features
 
@@ -211,4 +211,3 @@ FitPlanner's original source code is licensed under the GNU General Public Licen
 See the [LICENSE](LICENSE) file for details.
 
 Third-party assets remain subject to their respective licenses.
- · [License](#license)
