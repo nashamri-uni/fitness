@@ -123,7 +123,9 @@ uv run python manage.py runserver
 
 Open [FitPlanner locally](http://127.0.0.1:8000/) and register an account. The exercise seed uses the media included in the repository.
 
-For an optional local demo, run `uv run python manage.py seed_demo` from `app/` to create a sample account and training history. Sign in with username `demo` and password `demo12345678`.
+For an optional local demo, run `uv run python manage.py seed_demo` from `app/` after seeding the exercise catalog. Sign in with username `demo` and password `demo12345678` to browse three programs and about six months of training history. The account is ready to start a workout.
+
+Use `uv run python manage.py seed_demo --reset` to regenerate a verified demo account. Add `--with-recovery` to that command to include a partially logged workout and an older unfinished workout. The command requires Django debug mode. See the [demo walkthrough](docs/demo-data.md) for the timezone option and a feature checklist.
 
 To access [Django admin](http://127.0.0.1:8000/admin/), create an administrator with `uv run python manage.py createsuperuser` from `app/`. For deployment, use the [production settings](docs/authentication.md#deployment-settings).
 
@@ -166,7 +168,7 @@ fitness/
 │   ├── locale/ar/      Arabic translations
 │   └── manage.py
 ├── assets/readme/      Banners, screenshots and architecture diagram
-├── docs/               Authentication and deployment guide
+├── docs/               Authentication, deployment and demo guides
 └── AGENTS.md           Project and contributor conventions
 ```
 
@@ -178,7 +180,7 @@ From `app/`, run the Django test suite.
 uv run python manage.py test
 ```
 
-All **157 tests passed** with Python 3.12 and the locked dependencies on December 6, 2026. The suite covers account flows, ownership, exercise filtering, program editing, session logging and history, records, analytics and Arabic localization.
+All **169 tests passed** with Python 3.12 and the locked dependencies on December 6, 2026. The suite covers account flows, ownership, exercise filtering, program editing, session logging and history, records, analytics, Arabic localization and safe demo regeneration.
 
 ## Contributors
 
@@ -189,6 +191,7 @@ All **157 tests passed** with Python 3.12 and the locked dependencies on Decembe
 ## Documentation
 
 - [Authentication and deployment](docs/authentication.md) covers Google OAuth, SMTP, legacy email migration and production configuration.
+- [Demo walkthrough](docs/demo-data.md) covers generation, reset, recovery and the verified presentation scenarios.
 - [Project conventions](AGENTS.md) covers the domain model, route map and development workflow.
 - [Root URL configuration](app/config/urls.py) shows the entry points for each Django app.
 
