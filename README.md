@@ -202,3 +202,11 @@ uv run python manage.py compilemessages
 ```
 
 </details>
+
+## License
+
+FitPlanner's original source code is licensed under the GNU General Public License v3.0 (GPLv3).
+
+See the [LICENSE](LICENSE) file for details.
+
+Third-party assets remain subject to their respective licenses.
