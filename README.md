@@ -211,3 +211,4 @@ FitPlanner's original source code is licensed under the GNU General Public Licen
 See the [LICENSE](LICENSE) file for details.
 
 Third-party assets remain subject to their respective licenses.
+ · [License](#license)
